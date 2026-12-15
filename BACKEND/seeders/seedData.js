@@ -248,7 +248,10 @@ const resetIfOutdated = async () => {
   if (hasUsers) {
     if (process.env.KEEP_DATA === 'true') return false;
     console.log(`[HMS Seeder]: Demo data is from version ${current?.version || 'unknown'}, refreshing to ${SEED_VERSION}.`);
-    await mongoose.connection.db.dropDatabase();
+    // Clear records instead of dropping the database: an Atlas readWrite user
+    // is not allowed to run dropDatabase.
+    const collections = await mongoose.connection.db.collections();
+    await Promise.all(collections.map((c) => c.deleteMany({})));
     await Promise.all([User, Doctor, Patient, Appointment, Prescription, Invoice, Bed, MedicalFile].map((m) => m.syncIndexes()));
   }
   return true;
