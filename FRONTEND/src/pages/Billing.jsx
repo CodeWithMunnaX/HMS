@@ -368,7 +368,7 @@ export const Billing = () => {
                             setPaymentAmount(inv.balanceAmount);
                           }}
                         >
-                          <CreditCard size={13} /> Settle
+                          <CreditCard size={13} /> Record payment
                         </button>
                       )}
                     </div>
@@ -574,7 +574,7 @@ export const Billing = () => {
               Cancel
             </button>
             <button type="submit" className="btn btn-primary">
-              Generate & Save Invoice
+              Save bill
             </button>
           </div>
         </form>
@@ -652,7 +652,7 @@ export const Billing = () => {
                 <div>
                   <div className="rx-hospital-title">CarePulse Hospital</div>
                   <div style={{ fontSize: '0.8125rem', color: '#64748b' }}>
-                    100 Clinical Way, Health District • GSTIN: 27AACCC8821R1Z8
+                    Station Road, Patna, Bihar • GSTIN: 27AACCC8821R1Z8
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>

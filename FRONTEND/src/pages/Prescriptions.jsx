@@ -576,7 +576,7 @@ export const Prescriptions = () => {
                 <div>
                   <div className="rx-hospital-title">CarePulse Hospital & Medical Institute</div>
                   <div style={{ fontSize: '0.8125rem', color: '#64748b' }}>
-                    100 Clinical Way, Health District • Tel: +1 (555) 010-9000
+                    Station Road, Patna, Bihar • Tel: +91 98010 90000
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>

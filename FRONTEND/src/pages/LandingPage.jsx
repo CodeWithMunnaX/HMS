@@ -128,7 +128,7 @@ const DEMO_ROLES = [
   {
     role: 'Admin',
     icon: Shield,
-    email: 'munna@gmail.com',
+    email: 'admin@carepulse.com',
     text: 'Hospital overview, staff, wards, billing and reports.',
   },
   {

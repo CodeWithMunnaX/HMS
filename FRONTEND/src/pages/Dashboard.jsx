@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HowItWorks } from '../components/common/HowItWorks';
 import { useAuth } from '../context/AuthContext';
 import { dashboardService } from '../services/api';
 import { StatCard } from '../components/common/StatCard';
@@ -381,17 +382,35 @@ export const Dashboard = ({ setActiveTab }) => {
         </div>
       </div>
 
+      <HowItWorks
+        storageKey="desk"
+        title="How to help a patient at the desk"
+        steps={[
+          {
+            title: 'New patient?',
+            text: 'Add their name, age and phone number first.',
+            action: { label: 'Add patient', onClick: () => setActiveTab('patients') },
+          },
+          {
+            title: 'Book the visit',
+            text: 'Pick the doctor and a free time. Give the patient their token number.',
+            action: { label: 'Book a visit', onClick: () => setActiveTab('appointments') },
+          },
+          {
+            title: 'Make the bill',
+            text: 'After the visit, make the bill and press "Record payment" when they pay.',
+            action: { label: 'Open bills', onClick: () => setActiveTab('billing') },
+          },
+          {
+            title: 'Need a bed?',
+            text: 'Give a free bed to a patient who must stay. Free the bed when they go home.',
+            action: { label: 'Open beds', onClick: () => setActiveTab('wards') },
+          },
+        ]}
+      />
+
       {/* Light live-status strip */}
       <div className="status-strip">
-        <div className="status-strip-item">
-          <div className="status-strip-icon" style={{ background: 'var(--danger-50)', color: 'var(--danger-600)' }}>
-            <HeartPulse size={17} />
-          </div>
-          <div>
-            <div className="status-strip-label">Central ICU telemetry</div>
-            <div className="status-strip-value">72 bpm · SpO₂ 99%</div>
-          </div>
-        </div>
         <div className="status-strip-item">
           <div className="status-strip-icon" style={{ background: 'var(--primary-50)', color: 'var(--primary-700)' }}>
             <BedDouble size={17} />

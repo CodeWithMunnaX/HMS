@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js",
-    "seed": "node -e \"require('./config/db')().then(() => require('./seeders/seedData')()).then(() => process.exit())\""
+    "dev": "node --watch server.js",
+    "seed": "node -e \"require('./config/db')().then(() => require('./seeders/seedData')()).then(() => process.exit())\"",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "keywords": [],
   "author": "",
@@ -18,10 +19,15 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.9.3",
     "morgan": "^1.11.0",
     "multer": "^2.2.0",
     "streamifier": "^0.1.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
   }
 }

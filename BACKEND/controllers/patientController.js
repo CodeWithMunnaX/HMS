@@ -1,3 +1,4 @@
+const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
 const Patient = require('../models/Patient');
 const Appointment = require('../models/Appointment');
 const Prescription = require('../models/Prescription');
@@ -52,8 +53,8 @@ const getPatientById = async (req, res, next) => {
       .populate('currentBed', 'bedNumber wardType roomNumber dailyRate')
       .populate('user', 'avatar email');
 
-    if (!patient) {
-      return res.status(404).json({ success: false, message: 'Patient record not found' });
+    if (!patient || !(await canAccessPatient(req.user, patient._id))) {
+      return notFound(res, 'Patient record');
     }
 
     res.json({
@@ -147,6 +148,9 @@ const updatePatient = async (req, res, next) => {
 const getPatientHistory = async (req, res, next) => {
   try {
     const patientId = req.params.id;
+    if (!(await canAccessPatient(req.user, patientId))) {
+      return notFound(res, 'Patient record');
+    }
 
     const [patient, appointments, prescriptions, invoices, medicalFiles] = await Promise.all([
       Patient.findById(patientId),

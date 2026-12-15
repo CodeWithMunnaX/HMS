@@ -44,13 +44,14 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="toast-container">
+      <div className="toast-container" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast-item toast-${t.type}`}>
             {getIcon(t.type)}
             <div style={{ flex: 1 }}>{t.message}</div>
             <button
               onClick={() => removeToast(t.id)}
+              aria-label="Close message"
               style={{ color: '#94a3b8', display: 'flex', alignItems: 'center' }}
             >
               <X size={15} />

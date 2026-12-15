@@ -4,6 +4,8 @@ const User = require('../models/User');
 const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
 
+const DEMO_EMAILS = ['admin@carepulse.com', 'sarah.cardio@carepulse.com', 'reception@carepulse.com', 'alex.johnson@example.com'];
+
 // Generate JWT Token
 const generateToken = (id) => {
   return jwt.sign({ id }, getJwtSecret(), {
@@ -16,7 +18,7 @@ const generateToken = (id) => {
 // @access  Public
 const registerUser = async (req, res, next) => {
   try {
-    const { name, email, password, role, phone, department, specialty } = req.body;
+    const { name, email, password, phone, department, specialty } = req.body;
 
     // Check if user already exists
     const userExists = await User.findOne({ email });
@@ -28,7 +30,8 @@ const registerUser = async (req, res, next) => {
       name,
       email,
       password,
-      role: role || 'Patient',
+      // Public sign-up always creates a patient. Doctors and staff are added by an admin.
+      role: 'Patient',
       phone: phone || '',
       department: department || 'General',
     });
@@ -209,6 +212,10 @@ const updateProfile = async (req, res, next) => {
     if (req.body.avatarPublicId) user.avatarPublicId = req.body.avatarPublicId;
 
     if (req.body.password) {
+      // The shared demo accounts keep their published passwords
+      if (DEMO_EMAILS.includes(user.email)) {
+        return res.status(403).json({ success: false, message: 'The password of a demo account cannot be changed' });
+      }
       user.password = req.body.password;
     }
 

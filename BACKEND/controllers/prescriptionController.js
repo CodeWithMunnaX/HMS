@@ -1,3 +1,4 @@
+const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
 const Prescription = require('../models/Prescription');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
@@ -20,6 +21,8 @@ const getPrescriptions = async (req, res, next) => {
     }
 
     if (patientId) query.patient = patientId;
+    // A patient only ever sees their own records, whatever filter was sent
+    if (req.user && req.user.role === 'Patient') query.patient = (await ownPatientId(req.user)) || null;
     if (doctorId) query.doctor = doctorId;
 
     const prescriptions = await Prescription.find(query)
@@ -53,8 +56,8 @@ const getPrescriptionById = async (req, res, next) => {
       })
       .populate('appointment');
 
-    if (!prescription) {
-      return res.status(404).json({ success: false, message: 'Prescription not found' });
+    if (!prescription || !(await canAccessPatient(req.user, prescription.patient))) {
+      return notFound(res, 'Prescription');
     }
 
     res.json({

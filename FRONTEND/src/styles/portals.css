@@ -888,3 +888,80 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
 }
+
+/* ---------- Plain-language "how to use" guide ---------- */
+.how-guide {
+  background: #ffffff;
+  border: 1px solid var(--primary-100, #cffafe);
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.how-guide-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--primary-50, #ecfeff);
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.how-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--slate-900, #0f172a);
+}
+.how-guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary-700, #0e7490);
+}
+.how-guide-steps {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+.how-guide-step {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.how-guide-num {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1rem;
+  color: #ffffff;
+  background: var(--primary-600, #0891b2);
+}
+.how-guide-body strong {
+  display: block;
+  font-size: 0.975rem;
+  color: var(--slate-900, #0f172a);
+  margin-bottom: 0.2rem;
+}
+.how-guide-body p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--slate-600, #475569);
+}
+.how-guide-btn {
+  margin-top: 0.5rem;
+}

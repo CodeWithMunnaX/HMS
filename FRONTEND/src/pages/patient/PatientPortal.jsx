@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { localToday } from '../../utils/date';
+import { HowItWorks } from '../../components/common/HowItWorks';
+import { Avatar } from '../../components/common/Avatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -61,7 +64,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
   const [bookingForm, setBookingForm] = useState({
     doctorId: '',
     department: '',
-    appointmentDate: new Date().toISOString().split('T')[0],
+    appointmentDate: localToday(),
     timeSlot: '',
     type: 'General Checkup',
     reasonForVisit: '',
@@ -123,10 +126,12 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
       const res = await appointmentService.getSlots(docId, date);
       if (res.success) {
         setAvailableSlots(res.data);
+        // Keep the chosen time only if it is still free on the new day
         const firstAvail = res.data.find((s) => s.isAvailable);
-        if (firstAvail) {
-          setBookingForm((prev) => ({ ...prev, timeSlot: firstAvail.slot }));
-        }
+        setBookingForm((prev) => {
+          const stillFree = res.data.some((s) => s.isAvailable && s.slot === prev.timeSlot);
+          return { ...prev, timeSlot: stillFree ? prev.timeSlot : firstAvail?.slot || '' };
+        });
       }
     } catch (err) {
       console.error(err);
@@ -138,7 +143,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
     if (!bookingForm.doctorId || !bookingForm.appointmentDate || !bookingForm.timeSlot || !bookingForm.reasonForVisit) {
-      return toast.warning('Please complete all booking fields');
+      return toast.warning('Please choose a doctor, a day and a time, and write your problem');
     }
 
     try {
@@ -157,7 +162,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
         setBookingForm({
           doctorId: '',
           department: '',
-          appointmentDate: new Date().toISOString().split('T')[0],
+          appointmentDate: localToday(),
           timeSlot: '',
           type: 'General Checkup',
           reasonForVisit: '',
@@ -166,9 +171,23 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
         fetchPatientData();
       }
     } catch (err) {
-      toast.error(err.message || 'Booking failed');
+      toast.error(err.message || 'Booking failed. Please try again.');
+      // Someone may have taken the time just now: show the latest free times
+      if (bookingForm.doctorId) loadSlots(bookingForm.doctorId, bookingForm.appointmentDate);
     } finally {
       setSubmittingBooking(false);
+    }
+  };
+
+  const handleCancelVisit = async (app) => {
+    const when = `${new Date(app.appointmentDate).toLocaleDateString('en-IN')} ${app.timeSlot}`;
+    if (!window.confirm(`Cancel your visit with ${app.doctor?.user?.name || 'the doctor'} on ${when}?`)) return;
+    try {
+      await appointmentService.update(app._id, { status: 'Cancelled' });
+      toast.success('Your visit is cancelled');
+      fetchPatientData();
+    } catch (err) {
+      toast.error(err.message || 'Could not cancel. Please call the front desk.');
     }
   };
 
@@ -181,11 +200,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
       <section className="portal-hero">
         <img className="portal-hero-photo" src="/images/private-room.webp" alt="" aria-hidden="true" />
         <div className="portal-hero-main">
-          <img
-            className="portal-hero-avatar"
-            src={user?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200'}
-            alt="Patient avatar"
-          />
+          <Avatar src={user?.avatar} name={user?.name} size={64} shape="circle" className="portal-hero-avatar" />
           <div>
             <div className="portal-hero-meta">
               <span className="portal-status-pill">Patient</span>
@@ -203,7 +218,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
 
         <div className="portal-hero-actions">
           <button className="btn btn-primary" onClick={() => setIsBookingOpen(true)}>
-            <Calendar size={16} /> Book Appointment
+            <Calendar size={16} /> Book a visit
           </button>
           <button className="btn btn-secondary" onClick={() => setIsTriageOpen(true)}>
             <Stethoscope size={16} /> Symptom Checker
@@ -214,6 +229,32 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
       {/* TAB 1: HEALTH OVERVIEW */}
       {currentTab === 'overview' && (
         <div>
+          <HowItWorks
+            storageKey="patient"
+            title="How to see a doctor"
+            steps={[
+              {
+                title: 'Book a visit',
+                text: 'Pick a doctor, a day and a free time. Write your problem in simple words.',
+                action: { label: 'Book a visit', onClick: () => setIsBookingOpen(true) },
+              },
+              {
+                title: 'Come on time',
+                text: 'You get a token number. Show it at the front desk and wait for your number.',
+                action: { label: 'See my visits', onClick: () => setCurrentTab('appointments') },
+              },
+              {
+                title: 'Get your medicines',
+                text: 'After the visit, the doctor’s medicine list appears here. You can print it.',
+                action: { label: 'See my medicines', onClick: () => setCurrentTab('prescriptions') },
+              },
+              {
+                title: 'Pay the bill',
+                text: 'Your bill shows here. Pay at the front desk by cash, card or UPI.',
+                action: { label: 'See my bills', onClick: () => setCurrentTab('billing') },
+              },
+            ]}
+          />
           <div className="stats-grid">
             <StatCard
               label="Consultation Visits"
@@ -425,6 +466,15 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                       >
                         <Video size={13} /> Join Video
                       </button>
+                      {['Scheduled', 'Confirmed'].includes(app.status) && (
+                        <button
+                          className="btn btn-danger-soft btn-sm"
+                          style={{ marginLeft: '0.4rem' }}
+                          onClick={() => handleCancelVisit(app)}
+                        >
+                          Cancel
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -624,7 +674,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                 <dt>Emergency contact</dt>
                 <dd>{patientProfile.emergencyContact?.name || 'Claire Johnson'} ({patientProfile.emergencyContact?.relation || 'Spouse'})</dd>
               </div>
-              <div><dt>Emergency phone</dt><dd>{patientProfile.emergencyContact?.phone || '+1 (555) 301-8822'}</dd></div>
+              <div><dt>Emergency phone</dt><dd>{patientProfile.emergencyContact?.phone || '+91 98301 88220'}</dd></div>
               <div><dt>Insurance carrier</dt><dd>{patientProfile.insuranceProvider || 'BlueCross Health Guard'}</dd></div>
               <div><dt>Policy number</dt><dd>{patientProfile.policyNumber || 'BC-992182-01'}</dd></div>
               <div>
@@ -645,13 +695,13 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
       <Modal
         isOpen={isBookingOpen}
         onClose={() => setIsBookingOpen(false)}
-        title="Book Specialist Doctor Consultation"
+        title="Book a visit"
         maxWidth="760px"
       >
         <form onSubmit={handleBookingSubmit}>
           <div className="form-group" style={{ marginBottom: '1.25rem' }}>
             <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: '700' }}>
-              Step 1: Choose Specialist Doctor *
+              Step 1: Choose a doctor
             </label>
             <div className="portal-doctor-picker">
               {doctors.map((doc) => {
@@ -664,11 +714,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                     className={`clinical-option${isSelected ? ' is-selected' : ''}`}
                     style={{ alignItems: 'center' }}
                   >
-                    <img
-                      src={doc.user?.avatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=100'}
-                      alt=""
-                      style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover' }}
-                    />
+                    <Avatar src={doc.user?.avatar} name={doc.user?.name} size={40} shape="circle" />
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.85rem', color: 'var(--slate-900)' }}>{doc.user?.name}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--primary-600)' }}>{doc.specialty}</div>
@@ -683,13 +729,13 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
           <div className="form-row" style={{ marginBottom: '1.25rem' }}>
             <div className="form-group">
               <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: '700' }}>
-                Step 2: Consultation Date *
+                Step 2: Choose a day
               </label>
               <input
                 type="date"
                 className="form-input"
                 required
-                min={new Date().toISOString().split('T')[0]}
+                min={localToday()}
                 value={bookingForm.appointmentDate}
                 onChange={(e) => {
                   setBookingForm({ ...bookingForm, appointmentDate: e.target.value });
@@ -700,7 +746,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
 
             <div className="form-group">
               <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: '700' }}>
-                Consultation Category
+                Type of visit
               </label>
               <select
                 className="form-select"
@@ -717,10 +763,10 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
 
           <div className="form-group" style={{ marginBottom: '1.25rem' }}>
             <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: '700' }}>
-              Step 3: Available Time Slot *
+              Step 3: Choose a free time
             </label>
             {loadingSlots ? (
-              <p style={{ fontSize: '0.8125rem', color: 'var(--primary-600)' }}>Checking doctor availability...</p>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--primary-600)' }}>Checking free times...</p>
             ) : !bookingForm.doctorId ? (
               <div
                 style={{
@@ -733,10 +779,10 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                   textAlign: 'center',
                 }}
               >
-                Choose a doctor above to see available time slots.
+                Choose a doctor first. Then the free times show here.
               </div>
             ) : availableSlots.length === 0 ? (
-              <p style={{ fontSize: '0.8125rem', color: '#dc2626' }}>No slots available on this date. Please pick another consultation date.</p>
+              <p style={{ fontSize: '0.8125rem', color: '#dc2626' }}>No free time on this day. Please choose another day.</p>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '0.5rem' }}>
                 {availableSlots.map((s) => {
@@ -765,7 +811,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                     >
                       <span>{s.slot}</span>
                       <span style={{ fontSize: '0.7rem', opacity: 0.85, fontWeight: '600' }}>
-                        {s.isAvailable ? (isSelected ? 'Selected' : 'Available') : 'Booked'}
+                        {s.isAvailable ? (isSelected ? 'Chosen' : 'Free') : 'Taken'}
                       </span>
                     </button>
                   );
@@ -776,7 +822,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
 
           {/* Quick Symptoms Preset Chips */}
           <div style={{ marginBottom: '1.25rem' }}>
-            <div className="clinical-section-label">Quick add symptoms</div>
+            <div className="clinical-section-label">Tap your problem (optional)</div>
             <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
               {['Headache & Migraine', 'Fever & Chills', 'Chest Discomfort', 'Knee & Joint Pain', 'Persistent Cough', 'Routine Checkup'].map((chip) => (
                 <button
@@ -799,13 +845,13 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
 
           <div className="form-group" style={{ marginBottom: '1.5rem' }}>
             <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: '700' }}>
-              Reason for Consultation *
+              Step 4: What is the problem?
             </label>
             <textarea
               className="form-textarea"
               rows="2"
               required
-              placeholder="Describe your health symptoms, pain level, or medical questions..."
+              placeholder="Example: fever for 2 days, headache"
               value={bookingForm.reasonForVisit}
               onChange={(e) => setBookingForm({ ...bookingForm, reasonForVisit: e.target.value })}
             />
@@ -830,7 +876,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
               disabled={submittingBooking}
               style={{ minWidth: '160px', justifyContent: 'center' }}
             >
-              {submittingBooking ? 'Confirming booking...' : 'Confirm Appointment'}
+              {submittingBooking ? 'Booking...' : 'Book visit'}
             </button>
           </div>
         </form>
@@ -849,7 +895,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
               <div className="rx-header">
                 <div>
                   <div className="rx-hospital-title">CarePulse Hospital</div>
-                  <div style={{ fontSize: '0.8125rem', color: 'var(--slate-500)' }}>100 Clinical Way • Tel: +1 (555) 010-9000</div>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--slate-500)' }}>100 Clinical Way • Tel: +91 98010 90000</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontWeight: '800', color: 'var(--primary-700)' }}>{selectedRx.prescriptionId}</div>

@@ -57,7 +57,7 @@ export const AuthProvider = ({ children }) => {
 
   const switchDemoRole = async (roleName) => {
     const roleCredentials = {
-      Admin: { email: 'munna@gmail.com', password: 'munna@gmail.com' },
+      Admin: { email: 'admin@carepulse.com', password: 'Admin@123' },
       Doctor: { email: 'sarah.cardio@carepulse.com', password: 'Doctor@123' },
       Receptionist: { email: 'reception@carepulse.com', password: 'Staff@123' },
       Patient: { email: 'alex.johnson@example.com', password: 'Patient@123' },

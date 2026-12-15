@@ -6,7 +6,7 @@ const errorHandler = (err, req, res, next) => {
 
   // Mongoose Bad ObjectId (CastError)
   if (err.name === 'CastError') {
-    message = `Resource not found with id of ${err.value}`;
+    message = 'Record not found';
     statusCode = 404;
   }
 
@@ -23,10 +23,15 @@ const errorHandler = (err, req, res, next) => {
     statusCode = 400;
   }
 
+  // Hide internal details from users in production
+  if (statusCode >= 500 && process.env.NODE_ENV === 'production') {
+    message = 'Something went wrong on our side. Please try again.';
+  }
+
   res.status(statusCode).json({
     success: false,
-    message: message,
-    stack: process.env.NODE_ENV === 'production' ? null : err.stack,
+    message,
+    ...(process.env.NODE_ENV === 'production' ? {} : { stack: err.stack }),
   });
 };
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Avatar } from './Avatar';
 import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard,
@@ -25,30 +26,30 @@ export const Sidebar = ({ activeTab, setActiveTab }) => {
 
   // Role-specific navigation definitions
   const doctorNav = [
-    { id: 'overview', label: "Dashboard & Today's Queue", icon: LayoutDashboard },
-    { id: 'prescriptions', label: 'E-Prescriptions', icon: FileCheck },
+    { id: 'overview', label: "Today's Patients", icon: LayoutDashboard },
+    { id: 'prescriptions', label: 'Write Medicines', icon: FileCheck },
     { id: 'patients', label: 'My Patients', icon: Users },
-    { id: 'scans', label: 'Diagnostics & Scans', icon: FolderLock },
+    { id: 'scans', label: 'Scans & Reports', icon: FolderLock },
   ];
 
   const patientNav = [
-    { id: 'overview', label: 'Health Overview', icon: HeartPulse },
-    { id: 'appointments', label: 'Appointments', icon: CalendarCheck },
-    { id: 'prescriptions', label: 'Prescriptions', icon: FileCheck },
-    { id: 'reports', label: 'Lab Reports & Scans', icon: FolderLock },
-    { id: 'billing', label: 'Invoices & Payments', icon: Receipt },
-    { id: 'profile', label: 'Medical Profile', icon: User },
+    { id: 'overview', label: 'Home', icon: HeartPulse },
+    { id: 'appointments', label: 'My Visits', icon: CalendarCheck },
+    { id: 'prescriptions', label: 'My Medicines', icon: FileCheck },
+    { id: 'reports', label: 'My Reports', icon: FolderLock },
+    { id: 'billing', label: 'My Bills', icon: Receipt },
+    { id: 'profile', label: 'My Details', icon: User },
   ];
 
   const adminNav = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
     { id: 'appointments', label: 'Appointments', icon: CalendarCheck },
     { id: 'patients', label: 'Patients', icon: Users },
     { id: 'doctors', label: 'Doctors', icon: Stethoscope },
-    { id: 'wards', label: 'Wards & Beds', icon: BedDouble },
-    { id: 'prescriptions', label: 'Prescriptions & Pharmacy', icon: FileCheck },
-    { id: 'billing', label: 'Billing & Invoices', icon: Receipt },
-    { id: 'vault', label: 'Medical Records', icon: FolderLock },
+    { id: 'wards', label: 'Beds', icon: BedDouble },
+    { id: 'prescriptions', label: 'Medicines', icon: FileCheck },
+    { id: 'billing', label: 'Bills & Payments', icon: Receipt },
+    { id: 'vault', label: 'Reports & Files', icon: FolderLock },
   ];
 
   let currentNav = adminNav;
@@ -102,11 +103,7 @@ export const Sidebar = ({ activeTab, setActiveTab }) => {
 
       <div className="sidebar-footer">
         <div className="user-profile-widget">
-          <img
-            src={user?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150'}
-            alt="User avatar"
-            className="user-avatar"
-          />
+          <Avatar src={user?.avatar} name={user?.name} size={44} shape="circle" className="user-avatar" />
           <div className="user-info">
             <div className="user-name">{user?.name || 'Guest User'}</div>
             <div className="user-role-tag">{user?.role || 'Visitor'} • {user?.department || 'Care'}</div>
