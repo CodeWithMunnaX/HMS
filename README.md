@@ -94,9 +94,9 @@ cd FRONTEND && npx playwright install chromium && npm run e2e
 | Role | Email | Password |
 | --- | --- | --- |
 | Admin | `admin@carepulse.com` | `Admin@123` |
-| Doctor | `sarah.cardio@carepulse.com` | `Doctor@123` |
+| Doctor | `priya.sharma@carepulse.com` | `Doctor@123` |
 | Front desk | `reception@carepulse.com` | `Staff@123` |
-| Patient | `alex.johnson@example.com` | `Patient@123` |
+| Patient | `rahul.verma@example.com` | `Patient@123` |
 
 ### Environment variables (BACKEND)
 

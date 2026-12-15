@@ -35,7 +35,7 @@ export const SymptomTriageModal = ({ isOpen, onClose, onBookDepartment = null })
       icon: HeartPulse,
       desc: 'Chest pressure, shortness of breath, radiating pain to arm',
       recommendedDept: 'Cardiology',
-      recommendedDoc: 'Dr. Sarah Jenkins',
+      recommendedDoc: 'Dr. Priya Sharma',
       urgency: 'URGENT',
     },
     {
@@ -44,7 +44,7 @@ export const SymptomTriageModal = ({ isOpen, onClose, onBookDepartment = null })
       icon: Brain,
       desc: 'Throbbing head pain, dizziness, visual aura, light sensitivity',
       recommendedDept: 'Neurology',
-      recommendedDoc: 'Dr. Michael Chen',
+      recommendedDoc: 'Dr. Vikash Anand',
       urgency: 'MODERATE',
     },
     {
@@ -53,7 +53,7 @@ export const SymptomTriageModal = ({ isOpen, onClose, onBookDepartment = null })
       icon: Bone,
       desc: 'Severe knee/wrist pain, inability to bear weight, swelling after fall',
       recommendedDept: 'Orthopedics',
-      recommendedDoc: 'Dr. David Kim',
+      recommendedDoc: 'Dr. Rakesh Yadav',
       urgency: 'MODERATE',
     },
     {
@@ -62,7 +62,7 @@ export const SymptomTriageModal = ({ isOpen, onClose, onBookDepartment = null })
       icon: Wind,
       desc: 'Productive phlegm, wheezing, high temperature, chest crackles',
       recommendedDept: 'General Medicine',
-      recommendedDoc: 'Dr. Emily Carter',
+      recommendedDoc: 'Dr. Amit Ranjan',
       urgency: 'ROUTINE',
     },
     {
@@ -70,8 +70,8 @@ export const SymptomTriageModal = ({ isOpen, onClose, onBookDepartment = null })
       name: 'Skin Rash / Allergic Lesion',
       icon: Hand,
       desc: 'Itchy rash, redness, spreading skin inflammation, hives',
-      recommendedDept: 'Dermatology',
-      recommendedDoc: 'Dr. Marcus Vance',
+      recommendedDept: 'General Medicine',
+      recommendedDoc: 'Dr. Amit Ranjan',
       urgency: 'ROUTINE',
     },
   ];

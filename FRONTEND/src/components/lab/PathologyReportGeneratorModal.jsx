@@ -20,10 +20,10 @@ export const PathologyReportGeneratorModal = ({ isOpen, onClose, defaultPatient 
   const toast = useToast();
 
   const [panelType, setPanelType] = useState('CBC');
-  const [patientName, setPatientName] = useState(defaultPatient?.name || 'Alex Johnson');
+  const [patientName, setPatientName] = useState(defaultPatient?.name || 'Rahul Verma');
   const [patientId, setPatientId] = useState(defaultPatient?.patientId || 'PAT-1001');
   const [ageGender, setAgeGender] = useState('34y / Male');
-  const [referringDoctor, setReferringDoctor] = useState('Dr. Sarah Jenkins (Cardiology)');
+  const [referringDoctor, setReferringDoctor] = useState('Dr. Priya Sharma (Cardiology)');
   const [pathologistName, setPathologistName] = useState('Dr. Marcus Vance, MD (Chief Clinical Pathologist)');
 
   // Preset Lab Test Templates

@@ -242,7 +242,7 @@ export const PharmacyDispenserModal = ({ isOpen, onClose, defaultRxId = null }) 
               <div className="clinical-grid-2" style={{ backgroundColor: 'var(--slate-50)', padding: '0.85rem', borderRadius: '10px', border: '1px solid var(--slate-200)', marginBottom: '1rem', gap: '0.5rem', fontSize: '0.8125rem', color: 'var(--slate-700)' }}>
                 <div><strong>Patient:</strong> {prescription.patient?.name} ({prescription.patient?.patientId})</div>
                 <div><strong>Age/Gender:</strong> {prescription.patient?.age}y / {prescription.patient?.gender}</div>
-                <div><strong>Attending Doctor:</strong> {prescription.doctor?.user?.name || 'Dr. Sarah Jenkins'}</div>
+                <div><strong>Attending Doctor:</strong> {prescription.doctor?.user?.name || 'Dr. Priya Sharma'}</div>
                 <div><strong>Diagnosis:</strong> {prescription.diagnosis}</div>
               </div>
 

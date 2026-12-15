@@ -10,13 +10,13 @@ test.describe('front desk', () => {
     await page.getByRole('button', { name: 'Create Invoice' }).click();
     const dialog = page.locator('.modal-content').filter({ hasText: 'Select Patient' });
     const patientSelect = dialog.locator('select').first();
-    await patientSelect.selectOption(await patientSelect.locator('option', { hasText: 'Sophia Martinez' }).getAttribute('value'));
+    await patientSelect.selectOption(await patientSelect.locator('option', { hasText: 'Anjali Gupta' }).getAttribute('value'));
     await dialog.getByPlaceholder('Description').first().fill('Blood test');
     await dialog.getByPlaceholder('Price (₹)').first().fill('400');
     await dialog.getByRole('button', { name: 'Save bill' }).click();
     await expect(toast(page, /invoice|bill/i)).toBeVisible();
 
-    const row = page.locator('tr').filter({ hasText: 'Sophia Martinez' }).filter({ has: page.getByRole('button', { name: 'Record payment' }) }).first();
+    const row = page.locator('tr').filter({ hasText: 'Anjali Gupta' }).filter({ has: page.getByRole('button', { name: 'Record payment' }) }).first();
     await row.getByRole('button', { name: 'Record payment' }).click();
     const pay = page.locator('.modal-content').filter({ hasText: 'Payment Amount' });
     await pay.getByRole('button', { name: /Record|Confirm|Pay/ }).last().click();
@@ -30,7 +30,7 @@ test.describe('front desk', () => {
     await page.getByRole('button', { name: 'Give bed' }).first().click();
     const dialog = page.locator('.modal-content').filter({ hasText: 'Admit Patient to Bed' });
     await dialog.getByRole('combobox').first().click();
-    await dialog.getByRole('option', { name: /Emily Chen/ }).click();
+    await dialog.getByRole('option', { name: /Priyanka Singh/ }).click();
     await dialog.getByRole('button', { name: /Admit|Confirm|Allocate/ }).last().click();
     await expect(toast(page, 'is admitted to bed')).toBeVisible();
 

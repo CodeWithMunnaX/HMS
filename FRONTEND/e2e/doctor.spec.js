@@ -5,7 +5,7 @@ test('doctor writes medicines and the patient sees them', async ({ page }) => {
   await signInAs(page, 'Doctor');
   await expect(page.getByText('How to see your patients')).toBeVisible();
 
-  const row = page.locator('tr').filter({ hasText: 'Alex Johnson' }).first();
+  const row = page.locator('tr').filter({ hasText: 'Rahul Verma' }).first();
   await row.getByRole('button', { name: 'Prescribe' }).click();
 
   const dialog = page.locator('.modal-content').filter({ hasText: 'Write medicines' });
@@ -23,7 +23,7 @@ test('doctor writes medicines and the patient sees them', async ({ page }) => {
   await expect(toast(page, 'Medicines saved')).toBeVisible();
 
   await page.locator('.demo-role-buttons').getByRole('button', { name: /Patient/ }).click();
-  await expect(page.getByText('Welcome, Alex Johnson')).toBeVisible();
+  await expect(page.getByText('Welcome, Rahul Verma')).toBeVisible();
   await page.locator('.sidebar-nav').getByRole('button', { name: 'My Medicines' }).click();
   await expect(page.getByText('Seasonal flu').first()).toBeVisible();
 });
