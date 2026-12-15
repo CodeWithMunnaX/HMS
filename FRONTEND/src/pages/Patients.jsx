@@ -350,7 +350,7 @@ export const Patients = () => {
                 type="text"
                 className="form-input"
                 required
-                placeholder="+1 (555) 000-0000"
+                placeholder="+91 98000 00000"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
               />
@@ -406,7 +406,7 @@ export const Patients = () => {
               <input
                 type="text"
                 className="form-input"
-                placeholder="+1 (555) 999-9999"
+                placeholder="+91 98999 99990"
                 value={formData.emergencyContactPhone}
                 onChange={(e) => setFormData({ ...formData, emergencyContactPhone: e.target.value })}
               />

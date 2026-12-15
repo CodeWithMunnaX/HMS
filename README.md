@@ -1,317 +1,149 @@
-# 🏥 CarePulse HMS — Next-Gen Full-Stack Hospital Management System
+# CarePulse HMS
 
-[![React 19](https://img.shields.io/badge/React-19.2.8-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Vite 8](https://img.shields.io/badge/Vite-8.2.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-v18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express 5](https://img.shields.io/badge/Express-5.2.1-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%209.9-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Cloudinary](https://img.shields.io/badge/Cloudinary-Vault-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)](https://cloudinary.com/)
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg?style=for-the-badge)](https://opensource.org/licenses/ISC)
+[![CI](https://github.com/CodeWithMunnaX/HMS/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeWithMunnaX/HMS/actions/workflows/ci.yml)
 
-> **CarePulse HMS** is an enterprise-grade, full-stack Hospital Management & Clinical Care Ecosystem engineered for modern healthcare institutions. It seamlessly unites **Multi-Role Role-Based Access Control (RBAC)**, **AI-Assisted Diagnostic Scans**, **Real-Time ICU & Ward Bed Matrices**, **Digital E-Prescriptions with Live Vitals**, **HD Telehealth Video Consultations**, **Ambulance GPS Emergency Dispatch**, **Automated Pathology Studios**, and **Itemized Billing & Invoicing** in a responsive, glassmorphic interface.
+A hospital management system for a small Indian hospital: patients book visits and
+see their medicines and bills, doctors work through the day's queue and write
+prescriptions, and the front desk handles registration, beds and billing.
 
----
+**Live demo:** https://hms.codewithmunnax.com (press a "Quick demo" button on the sign-in page; no account needed)
 
-## 📑 Table of Contents
+The screens are written for people who are not used to computers: plain words
+("My Medicines", "Give bed", "Patient going home"), a numbered "what to do" guide on
+every home page, and clear messages when something is missing.
 
-1. [Key Highlights & Architecture](#-key-highlights--architecture)
-2. [Multi-Role Portal Breakdown](#-multi-role-portal-breakdown)
-3. [Clinical & AI Intelligence Modules](#-clinical--ai-intelligence-modules)
-4. [System Architecture & Data Flow](#-system-architecture--data-flow)
-5. [Pre-Configured Demo Credentials](#-pre-configured-demo-credentials-1-click-login)
-6. [Quick Start & Installation Guide](#-quick-start--installation-guide)
-7. [Environment Variables Reference](#-environment-variables-reference)
-8. [REST API Specification Reference](#-rest-api-specification-reference)
-9. [Project Directory Structure](#-project-directory-structure)
-10. [Security & Compliance Standards](#-security--compliance-standards)
+## What each person can do
 
----
+| Role | Main jobs |
+| --- | --- |
+| **Patient** | Book a visit (doctor → day → free time → problem), get a token number, cancel a visit, see and print medicines, see bills and reports, ask the help chat |
+| **Doctor** | See today's patients in token order, call the next one, write medicines (the visit is then marked done), look at scans and reports |
+| **Front desk** | Register patients, book visits for them, make itemised bills and record payments, give beds and free them when a patient goes home |
+| **Admin** | Everything the front desk does, plus doctors, revenue and occupancy |
 
-## 🌟 Key Highlights & Architecture
+## Architecture
 
-- **Role-Based Access Control (RBAC)**: Tailored workflows for Chief Admin, Specialist Doctors, Reception / Staff, and Patients.
-- **AI-Powered Diagnostics**: Computer vision analyzer for X-Rays, CT Scans, and MRIs with anomaly localization and confidence scores.
-- **Live Inpatient Bed & Ward Matrix**: Visual status grid across ICU, Emergency, General Wards, and Deluxe Suites with 1-click admission, discharge, and sanitize toggling.
-- **Digital E-Prescription Builder**: Real-time vital metrics capture (BP, Heart Rate, SpO2, Temp, Weight, BMI), multi-drug dosage builder, dietary guidance, and instant print/PDF formatting.
-- **Virtual OPD & Telehealth**: High-definition encrypted video consultation rooms with real-time clinical notes and chat.
-- **Automated Pathology Report Studio**: Biometric blood chemistry and lab report generation with automated normal range flags.
-- **Itemized Billing & Tax Invoicing**: Multi-item ledger covering consultations, procedures, lab tests, room charges, discounts, and printable tax receipts.
-- **Ambulance Fleet GPS Tracker**: Real-time emergency vehicle tracking and emergency room triage dispatch.
-- **24/7 AI Medical Triage Chatbot**: Natural-language patient symptom assessor and department router.
-
----
-
-## 🛡️ Multi-Role Portal Breakdown
-
-```mermaid
-graph TD
-    User([CarePulse User]) --> Auth{Authentication & Role Switcher}
-    Auth -->|Admin / Operations| AP[Admin Portal]
-    Auth -->|Medical Doctor| DP[Doctor Clinical Suite]
-    Auth -->|Patient| PP[Patient Health Hub]
-    Auth -->|Receptionist / Staff| RP[Front Desk Operations]
-
-    AP --> AP_Analytics[Executive Revenue & Occupancy Analytics]
-    AP --> AP_Staff[Doctor Roster & Patient Directory]
-    AP --> AP_Billing[Invoicing & Financial Ledger]
-    AP --> AP_Beds[Ward Matrix & Emergency Triage]
-    AP --> AP_Vault[Cloudinary Diagnostic Vault]
-
-    DP --> DP_Queue[Live OPD Patient Queue & Tokens]
-    DP --> DP_RX[Digital E-Prescription Studio]
-    DP --> DP_EMR[Patient Health History & Vitals]
-    DP --> DP_Tele[HD Telehealth Consultations]
-
-    PP --> PP_Book[Online OPD Appointment Booking]
-    PP --> PP_RX[Active Digital Prescriptions]
-    PP --> PP_Scans[Cloud Medical Imaging & Lab Reports]
-    PP --> PP_Triage[24/7 AI Symptom Assessment]
+```
+React 19 + Vite (Vercel)  ──HTTPS/JSON──►  Express 5 API (Render)  ──►  MongoDB Atlas
+   role-based portals                       JWT auth, RBAC, rate limits     Mongoose models
+   history-based routing                    helmet, CORS allow-list
+                                                    │
+                                                    ├─► Cloudinary (scans, reports)
+                                                    └─► Gemini (help chat, scan reading; optional)
 ```
 
-### 1. 🛡️ Chief Admin & Hospital Operations
-- **Executive Real-Time Dashboard**: Total revenue metrics, bed occupancy rates, daily appointments, and OPD queue activity.
-- **Hospital Directory**: Comprehensive management of doctors, specialists, medical departments, and registered patients.
-- **Ward & Inpatient Manager**: Real-time bed status (Available, Occupied, Maintenance, Sanitizing) with instant admissions and discharge.
-- **Financial Billing Engine**: Automated invoice creation with multi-item line breakdown, insurance deductions, tax calculations, and printable invoices.
-- **Pharmacy & Stock Inventory**: Real-time inventory tracking for medications, stock alerts, and instant dispenser modal.
+- `BACKEND/app.js` builds the Express app; `server.js` only connects and listens, so tests
+  run the real app in-process.
+- `BACKEND/middlewares/access.js` holds the one rule every patient-facing endpoint uses:
+  a patient can only read or change records that belong to them.
+- The help chat works without any AI key: it answers from the database (doctors, free
+  beds, your next visit, your unpaid bills). With `GEMINI_API_KEY` set it answers in the
+  user's own language (English, Hindi or Hinglish).
 
-### 2. 👨‍⚕️ Specialist Doctor Clinical Suite
-- **Today's OPD Queue**: Real-time patient queue with live consultation token management (`#01, #02...`).
-- **Digital RX Builder**: Comprehensive prescription generator with patient vitals (BP, Pulse, SpO2, Temp), dosage schedules (Morning/Noon/Night), instructions, and official hospital signature.
-- **EMR Health History**: Instant access to patient longitudinal records, past allergies, chronic conditions, and diagnostic scans.
-- **Integrated Telehealth**: Launch virtual video consultations directly from the patient consultation modal.
+## Engineering decisions worth a look
 
-### 3. 👤 Patient Health Hub
-- **Self-Service OPD Booking**: Specialty department picker, doctor selection, dynamic time slot calculations, and instant token generation.
-- **Digital Prescription Wallet**: View, filter, and print active prescriptions anywhere, anytime.
-- **Cloud Medical Records & Vault**: View diagnostic X-Rays, MRI scans, and pathology laboratory results uploaded by hospital staff.
-- **AI Symptom Triage**: Interactive medical checker providing preliminary assessment and department recommendations.
+- **Authorisation, not just authentication.** Every per-record endpoint (patient, history,
+  appointment, prescription, bill, file) checks ownership, and list filters such as
+  `?patientId=` cannot widen what a patient sees. Public sign-up can only create patients.
+- **No double booking.** The API refuses a second booking for the same doctor, day and
+  time (HTTP 409), and the booking form reloads the free times when that happens.
+- **Honest AI.** If the scan reader has no AI model available it says so (HTTP 503)
+  instead of returning a made-up report. It only fetches images from Cloudinary or the
+  fixed sample-image hosts, with redirects off, so it cannot be used to reach internal
+  addresses (SSRF).
+- **Privacy in the chat.** Visitors and patients never get other patients' data in the
+  chat's context; staff get hospital-wide data they can already see in the app.
+- **Abuse limits.** Rate limits on sign-in, sign-up, chat and scan reading; `helmet`
+  headers; production errors never leak stack traces; demo-account passwords cannot be
+  changed.
 
----
+## Tests
 
-## 🧠 Clinical & AI Intelligence Modules
+| Suite | What it covers | Run |
+| --- | --- | --- |
+| API (24 tests, `node:test` + supertest, real MongoDB) | sign-in, role rules, patient data isolation, booking and double booking, cancel rules, prescriptions, bills and payments, beds, chat privacy, scan reader safety | `cd BACKEND && npm test` |
+| Browser (7 tests, Playwright) | a patient books and cancels a visit, a doctor writes medicines that the patient then sees, the front desk makes a bill and takes payment, gives and frees a bed, sign-up, chat | `cd FRONTEND && npm run e2e` |
 
-| Module | Description | Core Capabilities |
-| :--- | :--- | :--- |
-| **AI Scan Analyzer** | Multi-organ deep scan analysis | Chest X-Ray pneumonia detection, brain CT anomaly classification, fracture recognition with confidence metrics |
-| **Digital E-Prescription** | Standardized medical RX generation | Vitals logging, multi-drug rows, meal timings, printable official hospital RX sheet |
-| **Ward & Bed Matrix** | Visual inpatient bed allocator | ICU, Emergency, General Ward, Deluxe Suite occupancy grid with instant admission |
-| **Pathology Report Studio** | Automated laboratory generator | Complete blood count (CBC), lipid profile, liver function tests with auto-flagged normal ranges |
-| **Telehealth Rooms** | Encrypted virtual consultations | WebRTC-ready HD video rooms with live doctor clinical scratchpad |
-| **Ambulance GPS Dispatch** | Emergency vehicle dispatcher | Real-time GPS coordinate simulation, ETA calculation, paramedic communication |
+GitHub Actions runs both suites, the linter and the production build on every pull request.
 
----
+## Run it locally
 
-## 🔑 Pre-Configured Demo Credentials (1-Click Login)
-
-CarePulse features a **1-Click Instant Demo Launcher** on the landing page and navigation bar. You can also sign in manually with the following accounts:
-
-| Portal Role | Clinical Identity | Email Address | Password |
-| :--- | :--- | :--- | :--- |
-| **Chief Admin** | Dr. Marcus Vance (Hospital Director) | `admin@carepulse.com` | `Admin@123` |
-| **Specialist Doctor** | Dr. Sarah Jenkins (Cardiology Lead) | `sarah.cardio@carepulse.com` | `Doctor@123` |
-| **Head Receptionist** | Emma Watson, RN (Front Desk Manager) | `reception@carepulse.com` | `Staff@123` |
-| **Registered Patient** | Alex Johnson (Blood Group O+) | `alex.johnson@example.com` | `Patient@123` |
-
----
-
-## 🚀 Quick Start & Installation Guide
-
-### Prerequisites
-- **Node.js**: v18.0.0 or higher
-- **MongoDB**: Local instance running on port `27017` or a MongoDB Atlas connection string
-- **NPM** or **Yarn**
-
----
-
-### Step 1: Setup Backend Server
+Needs Node 20+ and MongoDB (local or Atlas).
 
 ```bash
-# Navigate to backend directory
+# API: seeds demo data on first start
 cd BACKEND
+cp .env.example .env        # set MONGODB_URI; the rest is optional locally
+npm ci
+npm run dev                 # http://localhost:5000/api/health
 
-# Install dependencies
-npm install
-
-# Start the server (includes automatic database seeding on first connection)
-npm start
+# Web app
+cd ../FRONTEND
+npm ci
+npm run dev                 # http://localhost:5173
 ```
 
-- Backend server starts at **`http://localhost:5000`**
-- Health check endpoint: `http://localhost:5000/api/health`
-- *Note: On first startup, the database seeder automatically creates test doctors, patients, wards, beds, appointments, and prescriptions.*
-
----
-
-### Step 2: Setup Frontend Web App
+Browser tests expect both to be running on a fresh database:
 
 ```bash
-# Navigate to frontend directory
-cd FRONTEND
-
-# Install dependencies
-npm install
-
-# Start the Vite development server
-npm run dev
+cd FRONTEND && npx playwright install chromium && npm run e2e
 ```
 
-- Open your browser at **`http://localhost:5173`** (or the port specified in your terminal).
+### Demo accounts
 
----
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@carepulse.com` | `Admin@123` |
+| Doctor | `sarah.cardio@carepulse.com` | `Doctor@123` |
+| Front desk | `reception@carepulse.com` | `Staff@123` |
+| Patient | `alex.johnson@example.com` | `Patient@123` |
 
-## ⚙️ Environment Variables Reference
+### Environment variables (BACKEND)
 
-### Backend (`BACKEND/.env`)
-```env
-# Server Configuration
-PORT=5000
-NODE_ENV=development
+| Name | Needed | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | yes | MongoDB connection string |
+| `JWT_SECRET` | in production | Signs sign-in tokens (the server refuses to start without it in production) |
+| `CORS_ORIGIN` | recommended | Comma-separated sites allowed to call the API, e.g. `https://hms.codewithmunnax.com` |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | optional | File storage; without them files are kept as data URLs |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | optional | AI answers in the help chat and scan reading |
 
-# MongoDB Database Connection
-MONGO_URI=mongodb://localhost:27017/carepulse_hms
+The web app reads `VITE_API_URL` (default `http://localhost:5000/api`).
 
-# JWT Authentication Secret
-JWT_SECRET=carepulse_super_secret_jwt_key_2026
-JWT_EXPIRE=30d
+## API overview
 
-# Cloudinary Storage (Optional: defaults to high-speed data URI buffer if empty)
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-```
+All routes start with `/api`. Send `Authorization: Bearer <token>` for private routes.
 
----
+| Area | Routes | Who |
+| --- | --- | --- |
+| Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `PUT /auth/profile` | public / signed in |
+| Doctors | `GET /doctors`, `GET /doctors/:id`, `POST /doctors`, `PUT /doctors/:id` | public read, admin write |
+| Patients | `GET /patients`, `GET /patients/:id`, `GET /patients/:id/history`, `POST`, `PUT /patients/:id` | staff; a patient only their own record |
+| Appointments | `GET /appointments/slots/:doctorId?date=`, `GET /appointments`, `POST /appointments`, `PUT /appointments/:id` | signed in; patients book for themselves and may only cancel |
+| Prescriptions | `GET /prescriptions`, `GET /prescriptions/:id`, `POST /prescriptions`, `POST /prescriptions/:id/dispense` | doctors write; patients read their own |
+| Bills | `GET /billing/invoices`, `GET /billing/invoices/:id`, `POST /billing/invoices`, `PUT /billing/invoices/:id/pay`, `GET /billing/stats` | front desk / admin; patients read their own |
+| Beds | `GET /beds`, `GET /beds/stats`, `PUT /beds/:id/allocate`, `PUT /beds/:id/discharge` | staff and doctors |
+| Files | `POST /upload`, `GET /upload/files`, `DELETE /upload/files/:id` | signed in; patients only their own |
+| Help chat | `POST /chatbot/query` | public, richer when signed in |
+| Scan reader | `POST /ai/analyze-scan` | doctors and staff |
 
-## 📡 REST API Specification Reference
-
-All endpoints are prefixed with `/api`. Protected routes require a Bearer token in the `Authorization` header (`Bearer <token>`).
-
-### 1. Authentication (`/api/auth`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Public | Register a new patient account |
-| `POST` | `/api/auth/login` | Public | Authenticate user & return JWT token |
-| `GET` | `/api/auth/me` | Private | Get authenticated user profile |
-| `PUT` | `/api/auth/profile` | Private | Update user profile details |
-
-### 2. Doctors & Specialists (`/api/doctors`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/doctors` | Public | Retrieve all active doctors with specialties |
-| `GET` | `/api/doctors/:id` | Public | Get single doctor details, fee, and available slots |
-| `POST` | `/api/doctors` | Admin | Create a new doctor profile |
-| `PUT` | `/api/doctors/:id` | Admin/Doctor | Update doctor information or schedule |
-| `DELETE` | `/api/doctors/:id` | Admin | Deactivate a doctor profile |
-
-### 3. Patients (`/api/patients`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/patients` | Staff/Doctor | List all registered patients with pagination |
-| `GET` | `/api/patients/:id` | Private | Get patient EMR records & medical files |
-| `POST` | `/api/patients` | Staff/Admin | Register patient directly from front desk |
-| `PUT` | `/api/patients/:id` | Staff/Admin | Update patient medical record |
-
-### 4. Appointments & OPD Queue (`/api/appointments`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/appointments` | Private | List appointments (filtered by role/doctor/patient) |
-| `POST` | `/api/appointments` | Private | Book new appointment & generate queue token |
-| `GET` | `/api/appointments/:id` | Private | Get specific appointment details |
-| `PUT` | `/api/appointments/:id/status` | Doctor/Staff | Update status (`Scheduled`, `In-Consultation`, `Completed`, `Cancelled`) |
-
-### 5. Prescriptions (`/api/prescriptions`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/prescriptions` | Private | List prescriptions for current doctor/patient |
-| `POST` | `/api/prescriptions` | Doctor | Create digital prescription with vitals & medicines |
-| `GET` | `/api/prescriptions/:id` | Private | Retrieve full printable RX document |
-
-### 6. Inpatient Ward & Bed Matrix (`/api/beds`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/beds` | Private | Retrieve all beds across ICU, Emergency, General wards |
-| `POST` | `/api/beds/admit` | Staff/Admin | Admit patient to specific bed |
-| `POST` | `/api/beds/discharge` | Staff/Admin | Discharge patient and set bed to sanitizing |
-| `PUT` | `/api/beds/:id/status` | Staff/Admin | Update bed status (`Available`, `Occupied`, `Maintenance`) |
-
-### 7. Billing & Invoices (`/api/billing`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/billing` | Private | Retrieve invoice history & financial stats |
-| `POST` | `/api/billing` | Staff/Admin | Create itemized invoice with taxes & discounts |
-| `GET` | `/api/billing/:id` | Private | Fetch printable invoice sheet |
-| `PUT` | `/api/billing/:id/pay` | Staff/Admin | Mark invoice as paid (`Cash`, `Card`, `Insurance`) |
-
-### 8. Diagnostic Upload Vault & Scans (`/api/upload`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/upload` | Staff/Doctor | Upload scan / PDF document to Cloudinary vault |
-| `GET` | `/api/upload/patient/:id` | Private | List all diagnostic files for a patient |
-
-### 9. AI Diagnostics & Triage (`/api/ai` & `/api/chatbot`)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/ai/analyze-scan` | Private | Execute AI computer vision analysis on scan |
-| `POST` | `/api/chatbot/message` | Public | Send message to 24/7 AI Medical Assistant |
-
----
-
-## 📂 Project Directory Structure
+## Project layout
 
 ```
-HMS/
-├── BACKEND/
-│   ├── config/             # Database (db.js) & Cloudinary configuration
-│   ├── controllers/        # Express request handlers for all 11 modules
-│   ├── middlewares/        # JWT auth, error handlers, and file upload
-│   ├── models/             # Mongoose schemas (User, Patient, Doctor, Appointment, etc.)
-│   ├── routes/             # REST API endpoint definitions
-│   ├── seeders/            # Automated database seed fixtures
-│   ├── server.js           # Express application entrypoint
-│   └── package.json
-│
-├── FRONTEND/
-│   ├── public/             # Static assets, SVG icons, and hero images
-│   ├── src/
-│   │   ├── assets/         # App graphics and branding
-│   │   ├── components/
-│   │   │   ├── common/     # Sidebar, Navbar, RoleSwitcher, ChatBot, StatCard, etc.
-│   │   │   ├── emergency/  # AmbulanceTrackerModal
-│   │   │   ├── lab/        # PathologyReportGeneratorModal
-│   │   │   ├── pharmacy/   # PharmacyDispenserModal, PharmacyInventoryModal
-│   │   │   ├── scans/      # AiScanAnalyzerModal
-│   │   │   ├── telehealth/ # TelehealthRoomModal
-│   │   │   └── triage/     # SymptomTriageModal
-│   │   ├── context/        # AuthContext (RBAC) & ToastContext
-│   │   ├── pages/
-│   │   │   ├── admin/      # AdminPortal (Executive suite)
-│   │   │   ├── doctor/     # DoctorPortal (Clinical OPD & E-Prescriptions)
-│   │   │   ├── patient/    # PatientPortal (Health Hub & Self-Service)
-│   │   │   ├── LandingPage.jsx  # Modern Hospital Landing Page
-│   │   │   ├── Login.jsx        # Dedicated Sign-In Page
-│   │   │   └── Register.jsx     # Patient Registration Page
-│   │   ├── services/       # Centralized Axios API service layer
-│   │   ├── styles/         # Modern CSS design system (index.css, components.css)
-│   │   ├── App.jsx         # App router and layout orchestrator
-│   │   └── main.jsx        # React root mount point
-│   ├── package.json
-│   └── vite.config.js
-└── README.md
+BACKEND/
+  app.js, server.js       Express app and process entry
+  config/                 database, JWT, Cloudinary
+  controllers/ routes/    one pair per area (auth, appointments, billing, ...)
+  middlewares/            protect/authorize, patient ownership, optional auth, errors
+  lib/gemini.js           small Gemini client (key sent in a header, never in the URL)
+  models/ seeders/        Mongoose schemas and demo data
+  tests/                  API tests
+FRONTEND/
+  src/pages/              role portals and shared pages
+  src/components/         UI pieces (guide, modals, chat, scan reader, ...)
+  e2e/                    Playwright browser tests
 ```
 
----
+## License
 
-## 🔒 Security & Compliance Standards
-
-- **Password Hashing**: Industry standard `bcryptjs` salted password hashing.
-- **Stateless Tokens**: JWT (JSON Web Tokens) with configurable expiration and secure HTTP header validation.
-- **Data Privacy**: Granular role-based endpoints ensuring patients only access their own clinical data.
-- **HIPAA-Ready Architecture**: Audit-ready timestamps and role separation for doctor prescriptions and laboratory records.
-- **Cloud Vault Encryption**: Media assets securely stored with Cloudinary TLS encryption.
-
----
-
-## 📄 License & Attribution
-
-CarePulse Hospital Management System is released under the **ISC License**. Developed with modern React 19, Vite, Express, and MongoDB.
+ISC

@@ -1,6 +1,20 @@
 const { uploadToCloudinary } = require('../config/cloudinary');
 const MedicalFile = require('../models/MedicalFile');
 const Patient = require('../models/Patient');
+const { geminiConfigured, generateText } = require('../lib/gemini');
+
+// Scans may only be fetched from our own Cloudinary storage or the fixed sample-image
+// hosts the app uses, never from any address a caller sends (that would let anyone
+// make the server call internal addresses)
+const SCAN_HOSTS = ['res.cloudinary.com', 'upload.wikimedia.org', 'images.unsplash.com'];
+const isAllowedScanUrl = (url) => {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && SCAN_HOSTS.includes(u.hostname);
+  } catch {
+    return false;
+  }
+};
 
 /**
  * @desc    Analyze a Medical Scan (X-Ray, CT, MRI, Ultrasound) with Gemini Multimodal Vision AI
@@ -37,10 +51,15 @@ const analyzeMedicalScan = async (req, res) => {
       }
       fileUrl = req.body.fileUrl || null;
     } else if (req.body.fileUrl) {
+      if (!isAllowedScanUrl(req.body.fileUrl)) {
+        return res.status(400).json({ success: false, message: 'Please upload the scan image again' });
+      }
       fileUrl = req.body.fileUrl;
       // Fetch image from URL to convert to base64
       try {
         const imgRes = await fetch(fileUrl, {
+          redirect: 'error',
+          signal: AbortSignal.timeout(15000),
           headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
             'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
@@ -72,10 +91,9 @@ const analyzeMedicalScan = async (req, res) => {
       patientDetails = await Patient.findById(patientId);
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
     let aiReport = null;
 
-    if (apiKey && apiKey !== 'your_gemini_api_key') {
+    if (geminiConfigured()) {
       const prompt = `You are CarePulse AI Senior Clinical Radiologist and Multimodal Diagnostic Assistant.
 You are evaluating a diagnostic medical scan (${scanCategory}).
 Clinical Patient Context: "${clinicalNotes}". ${patientDetails ? `Patient: ${patientDetails.name}, Age: ${patientDetails.age}, Gender: ${patientDetails.gender}, Blood: ${patientDetails.bloodGroup}` : ''}
@@ -105,160 +123,31 @@ Analyze this medical image with rigorous clinical precision and respond in STRIC
   "disclaimer": "AI-Assisted Diagnostic Assessment for clinical decision support. Must be verified by a licensed medical practitioner."
 }`;
 
-      // Call Gemini Vision Models (Prioritize latest available versions)
-      const modelsToTry = [
-        'gemini-3.6-flash',
-        'gemini-2.5-flash',
-        'gemini-2.0-flash',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro',
-      ];
-
-      for (const model of modelsToTry) {
+      const rawText = await generateText({
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: prompt }, { inlineData: { mimeType: mimeType.split(';')[0], data: imageBase64 } }],
+          },
+        ],
+        maxOutputTokens: 2048,
+        timeoutMs: 60000,
+      });
+      if (rawText) {
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [
-                {
-                  role: 'user',
-                  parts: [
-                    { text: prompt },
-                    {
-                      inlineData: {
-                        mimeType: mimeType.split(';')[0],
-                        data: imageBase64,
-                      },
-                    },
-                  ],
-                },
-              ],
-              generationConfig: {
-                temperature: 0.2,
-                maxOutputTokens: 2048,
-              },
-            }),
-          });
-
-          if (response.ok) {
-            const resData = await response.json();
-            const rawText = resData.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (rawText) {
-              // Parse JSON safely from markdown or raw text
-              const cleanJson = rawText
-                .replace(/```json/gi, '')
-                .replace(/```/g, '')
-                .trim();
-              try {
-                aiReport = JSON.parse(cleanJson);
-                console.log(`[Gemini Vision Success using ${model}]`);
-                break;
-              } catch (parseErr) {
-                // If JSON parse fails, structure raw text
-                aiReport = {
-                  modality: scanCategory,
-                  imageQuality: 'Adequate diagnostic quality',
-                  severity: 'Attention Required',
-                  primaryImpression: rawText.substring(0, 200),
-                  differentialDiagnoses: ['Clinical correlation advised'],
-                  keyFindings: [rawText],
-                  abnormalitiesDetected: ['See findings'],
-                  recommendedActions: ['Consult attending radiologist for definitive confirmation'],
-                  criticalAlert: false,
-                  confidenceScore: '90%',
-                  disclaimer: 'AI-Assisted Diagnostic Assessment. For clinical decision support only.',
-                };
-                break;
-              }
-            }
-          } else {
-            const errBody = await response.text();
-            console.warn(`[Gemini Vision ${model} Warning]:`, errBody);
-          }
-        } catch (callErr) {
-          console.warn(`[Gemini Vision ${model} Error]:`, callErr.message);
+          aiReport = JSON.parse(rawText.replace(/```json/gi, '').replace(/```/g, '').trim());
+        } catch {
+          aiReport = null;
         }
       }
     }
 
-    // Fallback expert diagnostic engine if API key was unreachable
+    // Never show a made-up report: without a real AI reading, say so plainly.
     if (!aiReport) {
-      const isChest = scanCategory.toLowerCase().includes('chest') || scanCategory.toLowerCase().includes('lung');
-      const isFracture = scanCategory.toLowerCase().includes('bone') || scanCategory.toLowerCase().includes('fracture') || scanCategory.toLowerCase().includes('ortho');
-      const isBrain = scanCategory.toLowerCase().includes('brain') || scanCategory.toLowerCase().includes('head') || scanCategory.toLowerCase().includes('neuro');
-
-      if (isChest) {
-        aiReport = {
-          modality: 'Digital Posterior-Anterior (PA) Chest Radiography',
-          imageQuality: 'Optimal exposure, adequate inspiratory effort with 9 posterior ribs visible',
-          severity: 'Moderate',
-          primaryImpression: 'Focal consolidation in the right lower zone consistent with early bacterial bronchopneumonia. No gross pleural effusion or pneumothorax.',
-          differentialDiagnoses: ['Community-Acquired Lobar Pneumonia', 'Atypical Bronchitis', 'Early Atelectasis'],
-          keyFindings: [
-            'Cardiothoracic ratio is within normal limits (< 0.50)',
-            'Right lower lobe peribronchial thickening and alveolar infiltrates observed',
-            'Bilateral costophrenic and cardiophrenic angles remain sharp and clear',
-            'Trachea is midline; thoracic cage osseous structures intact without lytic lesions'
-          ],
-          abnormalitiesDetected: ['Right Lower Lobe Parenchymal Opacity', 'Peribronchial Cuffing'],
-          recommendedActions: [
-            'Initiate empirical antibiotic regimen (e.g., Amoxicillin-Clavulanate or Azithromycin) per hospital protocol',
-            'Perform sputum Gram stain and blood inflammatory markers (CRP, ESR, CBC with differential)',
-            'Follow-up baseline PA chest radiograph in 14 days to monitor resolution'
-          ],
-          criticalAlert: false,
-          confidenceScore: '92%',
-          disclaimer: 'AI-Assisted Diagnostic Assessment for clinical decision support. Must be verified by a licensed radiologist.'
-        };
-      } else if (isFracture) {
-        aiReport = {
-          modality: 'Plain Film Radiography — Skeletal / Orthopedic Projection',
-          imageQuality: 'High-contrast diagnostic bone window; dual orthogonal views evaluated',
-          severity: 'Moderate',
-          primaryImpression: 'Cortical breach and trabecular discontinuity consistent with non-displaced acute fracture. Surrounding soft tissue edema evident.',
-          differentialDiagnoses: ['Acute Non-Displaced Fracture', 'Stress Micro-Fracture', 'Subacute Periosteal Reaction'],
-          keyFindings: [
-            'Discrete cortical disruption along the metadiaphyseal junction',
-            'No significant angular deformity or articular step-off identified (< 1mm)',
-            'Joint spaces preserved with normal congruity',
-            'Localized soft tissue swelling adjacent to the fracture site'
-          ],
-          abnormalitiesDetected: ['Cortical Discontinuity', 'Peri-lesional Edema'],
-          recommendedActions: [
-            'Rigid immobilization with padded splint / fiberglass cast for 4-6 weeks',
-            'Prescribe NSAIDs / analgesic protocol and elevate extremity',
-            'Orthopedic surgery consult for post-reduction interval check radiograph at Day 10'
-          ],
-          criticalAlert: false,
-          confidenceScore: '95%',
-          disclaimer: 'AI-Assisted Diagnostic Assessment for clinical decision support. Must be verified by a licensed orthopedic surgeon.'
-        };
-      } else {
-        aiReport = {
-          modality: scanCategory,
-          imageQuality: 'Standard diagnostic resolution and adequate contrast windowing',
-          severity: 'Normal',
-          primaryImpression: 'No acute intracranial hemorrhage, mass effect, midline shift, or gross radiological pathology detected on current screening view.',
-          differentialDiagnoses: ['Normal Diagnostic Study', 'Early Ischemic Changes (Recommend MRI for micro-infarcts)'],
-          keyFindings: [
-            'Anatomical borders and symmetry well-maintained without focal space-occupying lesions',
-            'Ventricular system and basal cisterns are within normal limits for age',
-            'Grey-white matter differentiation intact',
-            'No evidence of acute calvarial fracture or radiopaque foreign bodies'
-          ],
-          abnormalitiesDetected: [],
-          recommendedActions: [
-            'Correlate findings with ongoing neurological examination',
-            'If symptoms persist, consider high-resolution diffusion-weighted MRI protocol',
-            'Routine clinical discharge or outpatient observation'
-          ],
-          criticalAlert: false,
-          confidenceScore: '94%',
-          disclaimer: 'AI-Assisted Diagnostic Assessment for clinical decision support. Must be verified by a licensed physician.'
-        };
-      }
+      return res.status(503).json({
+        success: false,
+        message: 'The AI scan reader is not available right now. Please ask a radiologist (scan doctor) to read this scan.',
+      });
     }
 
     // If patientId is provided, optionally attach to patient's MedicalFile collection
@@ -292,7 +181,6 @@ Analyze this medical image with rigorous clinical precision and respond in STRIC
     return res.status(500).json({
       success: false,
       message: 'Failed to process AI Medical Scan analysis',
-      error: error.message,
     });
   }
 };

@@ -1,7 +1,9 @@
 const express = require('express');
-const router = express.Router();
+const optionalAuth = require('../middlewares/optionalAuth');
 const { processChatQuery } = require('../controllers/chatbotController');
 
-router.post('/query', processChatQuery);
+const router = express.Router();
+
+router.post('/query', optionalAuth, processChatQuery);
 
 module.exports = router;

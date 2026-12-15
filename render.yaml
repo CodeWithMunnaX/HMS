@@ -9,7 +9,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: "20"
+        value: "22"
       - key: NODE_ENV
         value: production
       - key: JWT_SECRET
@@ -17,6 +17,8 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
         sync: false
       - key: CLOUDINARY_CLOUD_NAME
         sync: false

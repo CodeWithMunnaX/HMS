@@ -70,6 +70,19 @@ export const CustomSelect = ({
       <div
         className={`custom-select-trigger ${isOpen ? 'open' : ''}`}
         onClick={() => setIsOpen(!isOpen)}
+        role="combobox"
+        tabIndex={0}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-label={label || placeholder}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            setIsOpen(true);
+          } else if (e.key === 'Escape') {
+            setIsOpen(false);
+          }
+        }}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -185,6 +198,7 @@ export const CustomSelect = ({
                   e.stopPropagation();
                   setSearch('');
                 }}
+                aria-label="Clear search"
                 style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
               >
                 <X size={14} />
@@ -194,6 +208,7 @@ export const CustomSelect = ({
 
           {/* Options List */}
           <div
+            role="listbox"
             style={{
               maxHeight: '230px',
               overflowY: 'auto',
@@ -212,6 +227,15 @@ export const CustomSelect = ({
                 return (
                   <div
                     key={optVal}
+                    role="option"
+                    aria-selected={isSelected}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelect(opt);
+                      }
+                    }}
                     onClick={() => handleSelect(opt)}
                     style={{
                       padding: '0.6rem 0.75rem',

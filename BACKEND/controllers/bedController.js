@@ -52,6 +52,10 @@ const allocateBed = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Patient not found' });
     }
 
+    if (patient.currentBed && String(patient.currentBed) !== String(bed._id)) {
+      return res.status(400).json({ success: false, message: `${patient.name} already has a bed` });
+    }
+
     // Update bed
     bed.status = 'Occupied';
     bed.currentPatient = patientId;
@@ -75,7 +79,7 @@ const allocateBed = async (req, res, next) => {
     res.json({
       success: true,
       data: populated,
-      message: `Bed ${bed.bedNumber} successfully allocated to ${patient.name}`,
+      message: `${patient.name} is admitted to bed ${bed.bedNumber}`,
     });
   } catch (error) {
     next(error);
@@ -92,6 +96,11 @@ const dischargeBed = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Bed not found' });
     }
 
+    if (bed.status !== 'Occupied' || !bed.currentPatient) {
+      return res.status(400).json({ success: false, message: `Bed ${bed.bedNumber} has no patient in it` });
+    }
+
+    const leaving = await Patient.findById(bed.currentPatient).select('name');
     if (bed.currentPatient) {
       await Patient.findByIdAndUpdate(bed.currentPatient, {
         currentBed: null,
@@ -108,7 +117,7 @@ const dischargeBed = async (req, res, next) => {
     res.json({
       success: true,
       data: bed,
-      message: `Bed ${bed.bedNumber} is now freed and marked Available`,
+      message: `${leaving?.name || 'The patient'} has gone home. Bed ${bed.bedNumber} is free now.`,
     });
   } catch (error) {
     next(error);

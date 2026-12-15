@@ -13,18 +13,18 @@ const seedData = async () => {
     // Existing database: only make sure the demo admin exists, never re-seed
     const userCount = await User.countDocuments();
     if (userCount > 0) {
-      const existingMunna = await User.findOne({ email: 'munna@gmail.com' });
+      const existingMunna = await User.findOne({ email: 'admin@carepulse.com' });
       if (!existingMunna) {
         await User.create({
           name: 'Munna (Chief Admin)',
-          email: 'munna@gmail.com',
-          password: 'munna@gmail.com',
+          email: 'admin@carepulse.com',
+          password: 'Admin@123',
           role: 'Admin',
-          phone: '+1 (555) 010-9000',
+          phone: '+91 98010 90000',
           avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=300',
           department: 'Hospital Administration',
         });
-        console.log('[HMS Seeder]: Admin Munna (munna@gmail.com) created.');
+        console.log('[HMS Seeder]: Admin Munna (admin@carepulse.com) created.');
       }
       console.log('[HMS Seeder]: Data already seeded, skipping auto-seed.');
       return;
@@ -35,10 +35,10 @@ const seedData = async () => {
     // 1. Create Admin User
     const adminUser = await User.create({
       name: 'Munna (Chief Admin)',
-      email: 'munna@gmail.com',
-      password: 'munna@gmail.com',
+      email: 'admin@carepulse.com',
+      password: 'Admin@123',
       role: 'Admin',
-      phone: '+1 (555) 010-9000',
+      phone: '+91 98010 90000',
       avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=300',
       department: 'Hospital Administration',
     });
@@ -49,7 +49,7 @@ const seedData = async () => {
       email: 'reception@carepulse.com',
       password: 'Staff@123',
       role: 'Receptionist',
-      phone: '+1 (555) 010-9001',
+      phone: '+91 98010 90010',
       avatar: 'https://images.unsplash.com/photo-1594824813589-9a744c8c7d6c?auto=format&fit=crop&q=80&w=300',
       department: 'Front Desk & Triage',
     });
@@ -62,7 +62,7 @@ const seedData = async () => {
           email: 'sarah.cardio@carepulse.com',
           password: 'Doctor@123',
           role: 'Doctor',
-          phone: '+1 (555) 012-3401',
+          phone: '+91 98012 34010',
           avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300',
           department: 'Cardiology',
         },
@@ -84,7 +84,7 @@ const seedData = async () => {
           email: 'robert.neuro@carepulse.com',
           password: 'Doctor@123',
           role: 'Doctor',
-          phone: '+1 (555) 012-3402',
+          phone: '+91 98012 34020',
           avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=300',
           department: 'Neurology',
         },
@@ -106,7 +106,7 @@ const seedData = async () => {
           email: 'elena.pediatrics@carepulse.com',
           password: 'Doctor@123',
           role: 'Doctor',
-          phone: '+1 (555) 012-3403',
+          phone: '+91 98012 34030',
           avatar: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&q=80&w=300',
           department: 'Pediatrics',
         },
@@ -128,7 +128,7 @@ const seedData = async () => {
           email: 'david.ortho@carepulse.com',
           password: 'Doctor@123',
           role: 'Doctor',
-          phone: '+1 (555) 012-3404',
+          phone: '+91 98012 34040',
           avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=300',
           department: 'Orthopedics',
         },
@@ -164,7 +164,7 @@ const seedData = async () => {
           email: 'alex.johnson@example.com',
           password: 'Patient@123',
           role: 'Patient',
-          phone: '+1 (555) 301-8821',
+          phone: '+91 98301 88210',
           avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=300',
         },
         profile: {
@@ -173,10 +173,10 @@ const seedData = async () => {
           age: 34,
           gender: 'Male',
           bloodGroup: 'O+',
-          phone: '+1 (555) 301-8821',
+          phone: '+91 98301 88210',
           email: 'alex.johnson@example.com',
           address: '42 Pine Valley Rd, Seattle, WA',
-          emergencyContact: { name: 'Claire Johnson', relation: 'Spouse', phone: '+1 (555) 301-8822' },
+          emergencyContact: { name: 'Claire Johnson', relation: 'Spouse', phone: '+91 98301 88220' },
           allergies: ['Penicillin', 'Peanuts'],
           chronicConditions: ['Mild Asthma'],
           insuranceProvider: 'BlueCross Health Guard',
@@ -190,7 +190,7 @@ const seedData = async () => {
           email: 'sophia.m@example.com',
           password: 'Patient@123',
           role: 'Patient',
-          phone: '+1 (555) 441-2098',
+          phone: '+91 98441 20980',
           avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=300',
         },
         profile: {
@@ -199,10 +199,10 @@ const seedData = async () => {
           age: 29,
           gender: 'Female',
           bloodGroup: 'A+',
-          phone: '+1 (555) 441-2098',
+          phone: '+91 98441 20980',
           email: 'sophia.m@example.com',
           address: '108 Sunnyview Ave, San Francisco, CA',
-          emergencyContact: { name: 'Carlos Martinez', relation: 'Father', phone: '+1 (555) 441-2000' },
+          emergencyContact: { name: 'Carlos Martinez', relation: 'Father', phone: '+91 98441 20000' },
           allergies: ['Sulfa drugs'],
           chronicConditions: [],
           insuranceProvider: 'Aetna Medicare Choice',
@@ -216,7 +216,7 @@ const seedData = async () => {
           email: 'arthur.p@example.com',
           password: 'Patient@123',
           role: 'Patient',
-          phone: '+1 (555) 887-1120',
+          phone: '+91 98887 11200',
           avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300',
         },
         profile: {
@@ -225,10 +225,10 @@ const seedData = async () => {
           age: 62,
           gender: 'Male',
           bloodGroup: 'B+',
-          phone: '+1 (555) 887-1120',
+          phone: '+91 98887 11200',
           email: 'arthur.p@example.com',
           address: '77 Heritage Boulevard, Portland, OR',
-          emergencyContact: { name: 'Eleanor Pendelton', relation: 'Daughter', phone: '+1 (555) 887-9999' },
+          emergencyContact: { name: 'Eleanor Pendelton', relation: 'Daughter', phone: '+91 98887 99990' },
           allergies: ['Aspirin'],
           chronicConditions: ['Type 2 Diabetes', 'Hypertension'],
           insuranceProvider: 'United Healthcare Global',
@@ -242,7 +242,7 @@ const seedData = async () => {
           email: 'emily.chen@example.com',
           password: 'Patient@123',
           role: 'Patient',
-          phone: '+1 (555) 662-7711',
+          phone: '+91 98662 77110',
           avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=300',
         },
         profile: {
@@ -251,10 +251,10 @@ const seedData = async () => {
           age: 8,
           gender: 'Female',
           bloodGroup: 'AB+',
-          phone: '+1 (555) 662-7711',
+          phone: '+91 98662 77110',
           email: 'chen.family@example.com',
           address: '500 Cascade Hills Dr, Bellevue, WA',
-          emergencyContact: { name: 'Wei Chen', relation: 'Father', phone: '+1 (555) 662-7712' },
+          emergencyContact: { name: 'Wei Chen', relation: 'Father', phone: '+91 98662 77120' },
           allergies: [],
           chronicConditions: ['Seasonal Allergies'],
           insuranceProvider: 'Cigna Health Plan',

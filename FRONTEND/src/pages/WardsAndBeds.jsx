@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Avatar } from '../components/common/Avatar';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { bedService, patientService, doctorService } from '../services/api';
@@ -121,7 +122,7 @@ export const WardsAndBeds = () => {
   };
 
   const handleDischarge = async (bedId) => {
-    if (!window.confirm('Confirm inpatient discharge and release bed for sanitation protocol?')) return;
+    if (!window.confirm('Is the patient going home? This bed will be free for the next patient.')) return;
 
     try {
       const res = await bedService.discharge(bedId);
@@ -472,11 +473,7 @@ export const WardsAndBeds = () => {
               }}
               renderSelected={(doc) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                  <img
-                    src={doc.user?.avatar || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=100'}
-                    alt=""
-                    style={{ width: '26px', height: '26px', borderRadius: '50%', objectFit: 'cover' }}
-                  />
+                  <Avatar src={doc.user?.avatar} name={doc.user?.name} size={26} shape="circle" />
                   <span style={{ fontWeight: 700, color: 'var(--slate-900)', fontSize: '0.875rem' }}>{doc.user?.name}</span>
                   <span className="tag tag-teal">{doc.specialty}</span>
                 </div>
@@ -484,11 +481,7 @@ export const WardsAndBeds = () => {
               renderOption={(doc, isSelected) => (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                    <img
-                      src={doc.user?.avatar || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=100'}
-                      alt=""
-                      style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover' }}
-                    />
+                    <Avatar src={doc.user?.avatar} name={doc.user?.name} size={32} shape="circle" />
                     <div>
                       <div style={{ fontWeight: 700, color: isSelected ? 'var(--primary-700)' : 'var(--slate-900)', fontSize: '0.875rem' }}>
                         {doc.user?.name}
@@ -590,7 +583,7 @@ export const WardsAndBeds = () => {
                 style={{ width: '100%', justifyContent: 'center' }}
                 onClick={() => openAllocateModal(bed)}
               >
-                <UserCheck size={14} /> Admit Patient
+                <UserCheck size={14} /> Give bed
               </button>
             ) : isOccupied ? (
               <button
@@ -598,7 +591,7 @@ export const WardsAndBeds = () => {
                 style={{ width: '100%', justifyContent: 'center' }}
                 onClick={() => handleDischarge(bed._id)}
               >
-                Discharge Inpatient
+                Patient going home
               </button>
             ) : null}
           </div>

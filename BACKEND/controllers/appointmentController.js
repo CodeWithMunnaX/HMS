@@ -1,3 +1,4 @@
+const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
@@ -21,6 +22,8 @@ const getAppointments = async (req, res, next) => {
 
     if (doctorId) query.doctor = doctorId;
     if (patientId) query.patient = patientId;
+    // A patient only ever sees their own records, whatever filter was sent
+    if (req.user && req.user.role === 'Patient') query.patient = (await ownPatientId(req.user)) || null;
     if (status) query.status = status;
     if (department) query.department = department;
 
@@ -61,8 +64,8 @@ const getAppointmentById = async (req, res, next) => {
         populate: { path: 'user', select: 'name email phone avatar' },
       });
 
-    if (!appointment) {
-      return res.status(404).json({ success: false, message: 'Appointment not found' });
+    if (!appointment || !(await canAccessPatient(req.user, appointment.patient))) {
+      return notFound(res, 'Appointment');
     }
 
     res.json({
@@ -90,13 +93,20 @@ const bookAppointment = async (req, res, next) => {
       symptoms,
     } = req.body;
 
-    // If user is a Patient, automatically assign their patient ID
-    if (req.user && req.user.role === 'Patient' && !patientId) {
-      const pat = await Patient.findOne({ user: req.user._id });
-      if (!pat) {
+    // A patient always books for themselves, whatever patientId was sent
+    if (req.user && req.user.role === 'Patient') {
+      const own = await ownPatientId(req.user);
+      if (!own) {
         return res.status(400).json({ success: false, message: 'Patient profile not found for this account' });
       }
-      patientId = pat._id;
+      patientId = own;
+    }
+
+    if (!patientId || !doctorId || !appointmentDate || !timeSlot || !reasonForVisit) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please choose a doctor, a date and a time, and tell us the reason for the visit',
+      });
     }
 
     // Verify doctor exists
@@ -114,6 +124,20 @@ const bookAppointment = async (req, res, next) => {
       doctor: doctorId,
       appointmentDate: { $gte: startOfDay, $lte: endOfDay },
     });
+
+    // The same doctor cannot be booked twice for the same time on the same day
+    const slotTaken = await Appointment.exists({
+      doctor: doctorId,
+      appointmentDate: { $gte: startOfDay, $lte: endOfDay },
+      timeSlot,
+      status: { $ne: 'Cancelled' },
+    });
+    if (slotTaken) {
+      return res.status(409).json({
+        success: false,
+        message: 'This time is already booked. Please pick another time.',
+      });
+    }
 
     const tokenNumber = existingCount + 1;
     const totalAppointments = await Appointment.countDocuments();
@@ -156,8 +180,19 @@ const bookAppointment = async (req, res, next) => {
 const updateAppointment = async (req, res, next) => {
   try {
     let appointment = await Appointment.findById(req.params.id);
-    if (!appointment) {
-      return res.status(404).json({ success: false, message: 'Appointment not found' });
+    if (!appointment || !(await canAccessPatient(req.user, appointment.patient))) {
+      return notFound(res, 'Appointment');
+    }
+
+    // Patients may only cancel their own visit; everything else is staff work
+    if (req.user.role === 'Patient') {
+      const keys = Object.keys(req.body).filter((k) => req.body[k] !== undefined);
+      if (keys.some((k) => k !== 'status') || req.body.status !== 'Cancelled') {
+        return res.status(403).json({ success: false, message: 'You can only cancel your own appointment' });
+      }
+      if (['Completed', 'Cancelled'].includes(appointment.status)) {
+        return res.status(400).json({ success: false, message: `This appointment is already ${appointment.status.toLowerCase()}` });
+      }
     }
 
     const allowedUpdates = ['status', 'consultationNotes', 'paymentStatus', 'timeSlot', 'appointmentDate'];

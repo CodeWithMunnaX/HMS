@@ -116,7 +116,7 @@ export const Register = ({ onNavigateLogin, onNavigateHome }) => {
                     type="tel"
                     required
                     autoComplete="tel"
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+91 98000 00000"
                     className="form-input"
                     value={formData.phone}
                     onChange={update('phone')}

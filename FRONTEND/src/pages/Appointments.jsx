@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { localToday } from '../utils/date';
+import { Avatar } from '../components/common/Avatar';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { appointmentService, doctorService, patientService } from '../services/api';
@@ -37,7 +39,7 @@ export const Appointments = () => {
     patientId: '',
     doctorId: '',
     department: '',
-    appointmentDate: new Date().toISOString().split('T')[0],
+    appointmentDate: localToday(),
     timeSlot: '',
     type: 'General Checkup',
     reasonForVisit: '',
@@ -155,7 +157,7 @@ export const Appointments = () => {
           patientId: '',
           doctorId: '',
           department: '',
-          appointmentDate: new Date().toISOString().split('T')[0],
+          appointmentDate: localToday(),
           timeSlot: '',
           type: 'General Checkup',
           reasonForVisit: '',
@@ -434,11 +436,7 @@ export const Appointments = () => {
                 }}
                 renderSelected={(doc) => (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                    <img
-                      src={doc.user?.avatar || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=100'}
-                      alt=""
-                      style={{ width: '26px', height: '26px', borderRadius: '50%', objectFit: 'cover' }}
-                    />
+                    <Avatar src={doc.user?.avatar} name={doc.user?.name} size={26} shape="circle" />
                     <span style={{ fontWeight: 700, color: 'var(--slate-900)', fontSize: '0.875rem' }}>{doc.user?.name}</span>
                     <span className="tag tag-teal">{doc.specialty}</span>
                   </div>
@@ -446,11 +444,7 @@ export const Appointments = () => {
                 renderOption={(doc, isSelected) => (
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                      <img
-                        src={doc.user?.avatar || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=100'}
-                        alt=""
-                        style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover' }}
-                      />
+                      <Avatar src={doc.user?.avatar} name={doc.user?.name} size={32} shape="circle" />
                       <div>
                         <div style={{ fontWeight: 700, color: isSelected ? 'var(--primary-700)' : 'var(--slate-900)', fontSize: '0.875rem' }}>
                           {doc.user?.name}
@@ -473,7 +467,7 @@ export const Appointments = () => {
                 type="date"
                 className="form-input"
                 required
-                min={new Date().toISOString().split('T')[0]}
+                min={localToday()}
                 value={bookingForm.appointmentDate}
                 onChange={(e) => setBookingForm({ ...bookingForm, appointmentDate: e.target.value })}
               />

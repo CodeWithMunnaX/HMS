@@ -1,3 +1,4 @@
+const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
 const Invoice = require('../models/Invoice');
 const Patient = require('../models/Patient');
 
@@ -15,6 +16,8 @@ const getInvoices = async (req, res, next) => {
     }
 
     if (patientId) query.patient = patientId;
+    // A patient only ever sees their own records, whatever filter was sent
+    if (req.user && req.user.role === 'Patient') query.patient = (await ownPatientId(req.user)) || null;
     if (paymentStatus) query.paymentStatus = paymentStatus;
 
     let invoices = await Invoice.find(query)
@@ -56,8 +59,8 @@ const getInvoiceById = async (req, res, next) => {
         populate: { path: 'user', select: 'name email phone' },
       });
 
-    if (!invoice) {
-      return res.status(404).json({ success: false, message: 'Invoice not found' });
+    if (!invoice || !(await canAccessPatient(req.user, invoice.patient))) {
+      return notFound(res, 'Invoice');
     }
 
     res.json({
@@ -155,13 +158,21 @@ const createInvoice = async (req, res, next) => {
 const recordPayment = async (req, res, next) => {
   try {
     const { amount, paymentMethod } = req.body;
+    const payAmount = Number(amount);
+    if (!Number.isFinite(payAmount) || payAmount <= 0) {
+      return res.status(400).json({ success: false, message: 'Please enter an amount more than 0' });
+    }
     const invoice = await Invoice.findById(req.params.id);
 
     if (!invoice) {
       return res.status(404).json({ success: false, message: 'Invoice not found' });
     }
 
-    const newPaidAmount = (invoice.paidAmount || 0) + Number(amount);
+    if (invoice.paymentStatus === 'Paid') {
+      return res.status(400).json({ success: false, message: 'This bill is already fully paid' });
+    }
+
+    const newPaidAmount = (invoice.paidAmount || 0) + payAmount;
     invoice.paidAmount = newPaidAmount;
     invoice.balanceAmount = Math.max(0, invoice.totalAmount - newPaidAmount);
 

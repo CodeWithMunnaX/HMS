@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { HowItWorks } from '../../components/common/HowItWorks';
+import { Avatar } from '../../components/common/Avatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { dashboardService, appointmentService, prescriptionService, patientService, uploadService } from '../../services/api';
@@ -6,7 +8,6 @@ import { StatusBadge } from '../../components/common/Badge';
 import { StatCard } from '../../components/common/StatCard';
 import { Modal } from '../../components/common/Modal';
 import { AiScanAnalyzerModal } from '../../components/scans/AiScanAnalyzerModal';
-import { EcgWaveform } from '../../components/common/EcgWaveform';
 import { TelehealthRoomModal } from '../../components/telehealth/TelehealthRoomModal';
 import { PathologyReportGeneratorModal } from '../../components/lab/PathologyReportGeneratorModal';
 import {
@@ -71,7 +72,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
       weight: '70 kg',
     },
     medicines: [
-      { name: '', dosage: '500mg', frequency: '1-0-1 (After Food)', duration: '5 Days', instructions: 'Take with plenty of water' },
+      { name: '', dosage: '', frequency: '', duration: '', instructions: '' },
     ],
     labTestsRecommended: '',
     dietaryAdvice: 'Maintain light balanced meals, avoid excessive caffeine and sodium.',
@@ -133,7 +134,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
         weight: '70 kg',
       },
       medicines: [
-        { name: '', dosage: '500mg', frequency: '1-0-1 (After Food)', duration: '5 Days', instructions: 'Take with plenty of water' },
+        { name: '', dosage: '', frequency: '', duration: '', instructions: '' },
       ],
       labTestsRecommended: '',
       dietaryAdvice: 'Maintain light balanced meals, avoid excessive caffeine and sodium.',
@@ -148,7 +149,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
       ...prev,
       medicines: [
         ...prev.medicines,
-        { name: '', dosage: '', frequency: '1-0-1', duration: '5 Days', instructions: '' },
+        { name: '', dosage: '', frequency: '', duration: '', instructions: '' },
       ],
     }));
   };
@@ -169,12 +170,20 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
   const handleRxSubmit = async (e) => {
     e.preventDefault();
     if (!rxForm.diagnosis) {
-      return toast.warning('Please enter a clinical diagnosis');
+      return toast.warning('Please write the problem (diagnosis)');
+    }
+
+    // Ignore empty medicine rows; a filled row needs all four details
+    const medicines = rxForm.medicines.filter((m) => m.name && m.name.trim());
+    const incomplete = medicines.find((m) => !m.dosage || !m.frequency || !m.duration);
+    if (incomplete) {
+      return toast.warning(`Please fill dose, how often and how many days for ${incomplete.name}`);
     }
 
     try {
       const payload = {
         ...rxForm,
+        medicines,
         symptomsObserved: rxForm.symptomsObserved
           ? rxForm.symptomsObserved.split(',').map((s) => s.trim())
           : [],
@@ -185,7 +194,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
 
       const res = await prescriptionService.create(payload);
       if (res.success) {
-        toast.success(`E-Prescription #${res.data.prescriptionId} successfully issued!`);
+        toast.success(`Medicines saved (${res.data.prescriptionId}). The patient can see them now.`);
         setIsRxModalOpen(false);
         fetchDoctorData();
       }
@@ -203,11 +212,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
       <section className="portal-hero">
         <img className="portal-hero-photo" src="/images/care-team.webp" alt="" aria-hidden="true" />
         <div className="portal-hero-main">
-          <img
-            className="portal-hero-avatar"
-            src={user?.avatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200'}
-            alt="Doctor avatar"
-          />
+          <Avatar src={user?.avatar} name={user?.name} size={64} shape="circle" className="portal-hero-avatar" />
           <div>
             <div className="portal-hero-meta">
               <span className="portal-status-pill">
@@ -265,8 +270,20 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
       {/* TAB 1: OVERVIEW & TODAY'S QUEUE */}
       {currentTab === 'overview' && (
         <div>
-          {/* Real-time ICU & Cardiac Waveform Telemetry */}
-          <EcgWaveform patientName="CarePulse OPD & Cardiac Telemetry Monitor" bpm={74} spO2={99} bp="120/80 mmHg" />
+          <HowItWorks
+            storageKey="doctor"
+            title="How to see your patients"
+            steps={[
+              { title: 'Check the list', text: "Today's patients are below, in token order." },
+              { title: 'Call the patient', text: 'Press "Call Patient" when you are ready. Their status changes to "In Consultation".' },
+              { title: 'Write medicines', text: 'Press "Prescribe", fill in the problem and the medicines, then save. The visit is marked done.' },
+              {
+                title: 'Look at scans',
+                text: 'Open a patient’s X-ray or report from Scans & Reports.',
+                action: { label: 'Open scans', onClick: () => setCurrentTab('scans') },
+              },
+            ]}
+          />
 
           <div className="stats-grid">
             <StatCard
@@ -637,7 +654,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
       <Modal
         isOpen={isRxModalOpen}
         onClose={() => setIsRxModalOpen(false)}
-        title="Issue Official E-Prescription"
+        title="Write medicines"
         maxWidth="820px"
       >
         <form onSubmit={handleRxSubmit}>
@@ -679,7 +696,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
           })()}
 
           <div className="form-group">
-            <label className="form-label">Clinical Diagnosis *</label>
+            <label className="form-label">Problem (diagnosis) *</label>
             <input
               type="text"
               className="form-input"
@@ -751,28 +768,28 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
             <div key={idx} className="portal-med-row">
               <input
                 type="text"
-                placeholder="Drug Name"
+                placeholder="Medicine name"
                 className="form-input"
                 value={med.name}
                 onChange={(e) => handleMedicineChange(idx, 'name', e.target.value)}
               />
               <input
                 type="text"
-                placeholder="Dosage"
+                placeholder="Dose (e.g. 500mg)"
                 className="form-input"
                 value={med.dosage}
                 onChange={(e) => handleMedicineChange(idx, 'dosage', e.target.value)}
               />
               <input
                 type="text"
-                placeholder="Frequency (1-0-1)"
+                placeholder="How often (1-0-1)"
                 className="form-input"
                 value={med.frequency}
                 onChange={(e) => handleMedicineChange(idx, 'frequency', e.target.value)}
               />
               <input
                 type="text"
-                placeholder="Duration (5d)"
+                placeholder="How many days"
                 className="form-input"
                 value={med.duration}
                 onChange={(e) => handleMedicineChange(idx, 'duration', e.target.value)}
@@ -798,7 +815,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
           ))}
 
           <div className="form-group" style={{ marginTop: '1rem' }}>
-            <label className="form-label">Dietary & Lifestyle Advice</label>
+            <label className="form-label">Food and rest advice</label>
             <textarea
               className="form-textarea"
               rows="2"
@@ -812,7 +829,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
               Cancel
             </button>
             <button type="submit" className="btn btn-primary">
-              Issue & Sign Prescription
+              Save medicines
             </button>
           </div>
         </form>
@@ -832,7 +849,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
                 <div>
                   <div className="rx-hospital-title">CarePulse Hospital & Medical Institute</div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--slate-500)' }}>
-                    100 Clinical Way, Health District • Tel: +1 (555) 010-9000
+                    Station Road, Patna, Bihar • Tel: +91 98010 90000
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>

@@ -1,3 +1,4 @@
+const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../config/cloudinary');
 const MedicalFile = require('../models/MedicalFile');
 
@@ -8,6 +9,14 @@ const uploadFile = async (req, res, next) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Please select a file to upload' });
+    }
+
+    // Patients can only add files to their own record
+    if (req.user.role === 'Patient') {
+      req.body.patientId = await ownPatientId(req.user);
+      if (!req.body.patientId) {
+        return res.status(400).json({ success: false, message: 'Patient profile not found for this account' });
+      }
     }
 
     const folder = req.body.folder || 'carepulse_hms';
@@ -53,6 +62,7 @@ const getMedicalFiles = async (req, res, next) => {
     let query = {};
 
     if (patientId) query.patient = patientId;
+    if (req.user.role === 'Patient') query.patient = (await ownPatientId(req.user)) || null;
     if (category) query.category = category;
 
     const files = await MedicalFile.find(query)
@@ -79,8 +89,8 @@ const getMedicalFiles = async (req, res, next) => {
 const deleteMedicalFile = async (req, res, next) => {
   try {
     const file = await MedicalFile.findById(req.params.id);
-    if (!file) {
-      return res.status(404).json({ success: false, message: 'File record not found' });
+    if (!file || !(await canAccessPatient(req.user, file.patient))) {
+      return notFound(res, 'File record');
     }
 
     if (file.cloudinaryPublicId) {
