@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { localToday } from '../../utils/date';
 import { HowItWorks } from '../../components/common/HowItWorks';
 import { Avatar } from '../../components/common/Avatar';
@@ -61,6 +61,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [availableSlots, setAvailableSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
+  const slotRequest = useRef(0);
   const [bookingForm, setBookingForm] = useState({
     doctorId: '',
     department: '',
@@ -121,9 +122,12 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
   };
 
   const loadSlots = async (docId, date) => {
+    const request = ++slotRequest.current;
     try {
       setLoadingSlots(true);
       const res = await appointmentService.getSlots(docId, date);
+      // A slow answer for an earlier doctor or day must not replace the latest one
+      if (request !== slotRequest.current) return;
       if (res.success) {
         setAvailableSlots(res.data);
         // Keep the chosen time only if it is still free on the new day
@@ -136,7 +140,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoadingSlots(false);
+      if (request === slotRequest.current) setLoadingSlots(false);
     }
   };
 
@@ -193,6 +197,10 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
 
   const patientProfile = data?.patient || user?.patientProfile || {};
   const metrics = data?.metrics || {};
+  const today = new Date().setHours(0, 0, 0, 0);
+  const upcomingVisits = appointments
+    .filter((a) => !['Completed', 'Cancelled', 'No Show'].includes(a.status) && new Date(a.appointmentDate) >= today)
+    .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
 
   return (
     <div>
@@ -315,14 +323,14 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                     </tr>
                   </thead>
                   <tbody>
-                    {appointments.length === 0 ? (
+                    {upcomingVisits.length === 0 ? (
                       <tr>
                         <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: 'var(--slate-500)' }}>
                           No upcoming appointments. Click Book New to schedule a consultation.
                         </td>
                       </tr>
                     ) : (
-                      appointments.map((app) => (
+                      upcomingVisits.map((app) => (
                         <tr key={app._id}>
                           <td>
                             <strong>{app.doctor?.user?.name || 'Doctor'}</strong>

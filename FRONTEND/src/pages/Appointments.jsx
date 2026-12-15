@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { localToday } from '../utils/date';
 import { Avatar } from '../components/common/Avatar';
 import { useAuth } from '../context/AuthContext';
@@ -48,6 +48,7 @@ export const Appointments = () => {
 
   const [availableSlots, setAvailableSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
+  const slotRequest = useRef(0);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -94,9 +95,12 @@ export const Appointments = () => {
   }, [bookingForm.doctorId, bookingForm.appointmentDate]);
 
   const loadSlots = async (docId, date) => {
+    const request = ++slotRequest.current;
     try {
       setLoadingSlots(true);
       const res = await appointmentService.getSlots(docId, date);
+      // A slow answer for an earlier doctor or day must not replace the latest one
+      if (request !== slotRequest.current) return;
       if (res.success) {
         setAvailableSlots(res.data);
         // Default to first available slot if current selected is invalid
@@ -108,7 +112,7 @@ export const Appointments = () => {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoadingSlots(false);
+      if (request === slotRequest.current) setLoadingSlots(false);
     }
   };
 
