@@ -7,7 +7,7 @@ export const ChatBot = () => {
   const [messages, setMessages] = useState([
     {
       role: 'model',
-      text: 'Hello! I am your **CarePulse Clinical Assistant**.\n\nAsk me anything about registered patients (e.g. *Sameer*, *Alex*), doctor schedules, bed occupancy, appointments, or billing records.',
+      text: 'Hello! I am your **CarePulse Clinical Assistant**.\n\nAsk me anything about registered patients (e.g. *Sameer*, *Rahul*), doctor schedules, bed occupancy, appointments, or billing records.',
     },
   ]);
   const [input, setInput] = useState('');

@@ -17,7 +17,7 @@ test.describe('patient', () => {
     const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     await dialog.locator('input[type="date"]').fill(day);
     await expect(dialog.getByText('Chosen')).toBeVisible();
-    await dialog.getByRole('button', { name: /Fever/ }).click();
+    await dialog.getByRole('button', { name: '+ Fever & Chills' }).click();
     await dialog.getByRole('button', { name: 'Book visit' }).click();
 
     await expect(toast(page, 'Token #')).toBeVisible();

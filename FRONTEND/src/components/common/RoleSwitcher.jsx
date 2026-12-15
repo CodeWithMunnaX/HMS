@@ -9,9 +9,9 @@ export const RoleSwitcher = () => {
 
   const roles = [
     { name: 'Admin', label: 'Admin (Munna)', icon: Shield },
-    { name: 'Doctor', label: 'Doctor (Dr. Sarah)', icon: Stethoscope },
-    { name: 'Receptionist', label: 'Reception (Emma, RN)', icon: UserCheck },
-    { name: 'Patient', label: 'Patient (Alex Johnson)', icon: HeartPulse },
+    { name: 'Doctor', label: 'Doctor (Dr. Priya)', icon: Stethoscope },
+    { name: 'Receptionist', label: 'Reception (Neha)', icon: UserCheck },
+    { name: 'Patient', label: 'Patient (Rahul Verma)', icon: HeartPulse },
   ];
 
   const handleRoleSwitch = async (roleName) => {

@@ -657,7 +657,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
               <div><dt>Blood group</dt><dd><span className="portal-tag portal-tag-red">{patientProfile.bloodGroup || 'O+'}</span></dd></div>
               <div><dt>Phone</dt><dd>{patientProfile.phone || user?.phone}</dd></div>
               <div><dt>Email</dt><dd>{user?.email}</dd></div>
-              <div><dt>Address</dt><dd>{patientProfile.address || '42 Pine Valley Rd, Seattle, WA'}</dd></div>
+              <div><dt>Address</dt><dd>{patientProfile.address || 'Not added yet'}</dd></div>
             </dl>
           </div>
 
@@ -675,7 +675,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                 <dd>{patientProfile.emergencyContact?.name || 'Claire Johnson'} ({patientProfile.emergencyContact?.relation || 'Spouse'})</dd>
               </div>
               <div><dt>Emergency phone</dt><dd>{patientProfile.emergencyContact?.phone || '+91 98301 88220'}</dd></div>
-              <div><dt>Insurance carrier</dt><dd>{patientProfile.insuranceProvider || 'BlueCross Health Guard'}</dd></div>
+              <div><dt>Insurance carrier</dt><dd>{patientProfile.insuranceProvider || 'Self pay (no insurance)'}</dd></div>
               <div><dt>Policy number</dt><dd>{patientProfile.policyNumber || 'BC-992182-01'}</dd></div>
               <div>
                 <dt>Allergies</dt>

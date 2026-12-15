@@ -442,7 +442,7 @@ export const Patients = () => {
               <input
                 type="text"
                 className="form-input"
-                placeholder="e.g. BlueCross, Aetna, or Self Pay"
+                placeholder="e.g. Star Health, Ayushman Bharat, or Self Pay"
                 value={formData.insuranceProvider}
                 onChange={(e) => setFormData({ ...formData, insuranceProvider: e.target.value })}
               />

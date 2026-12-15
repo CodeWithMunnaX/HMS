@@ -4,7 +4,7 @@ const User = require('../models/User');
 const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
 
-const DEMO_EMAILS = ['admin@carepulse.com', 'sarah.cardio@carepulse.com', 'reception@carepulse.com', 'alex.johnson@example.com'];
+const DEMO_EMAILS = ['admin@carepulse.com', 'priya.sharma@carepulse.com', 'reception@carepulse.com', 'rahul.verma@example.com'];
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -180,9 +180,9 @@ const getDemoUsers = async (req, res, next) => {
       email: {
         $in: [
           'admin@carepulse.com',
-          'sarah.cardio@carepulse.com',
+          'priya.sharma@carepulse.com',
           'reception@carepulse.com',
-          'alex.johnson@example.com',
+          'rahul.verma@example.com',
         ],
       },
     }).select('name email role avatar department');

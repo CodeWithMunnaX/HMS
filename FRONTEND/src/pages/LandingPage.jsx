@@ -134,7 +134,7 @@ const DEMO_ROLES = [
   {
     role: 'Doctor',
     icon: Stethoscope,
-    email: 'sarah.cardio@carepulse.com',
+    email: 'priya.sharma@carepulse.com',
     text: 'Consultation queue, patient history and e-prescriptions.',
   },
   {
@@ -146,7 +146,7 @@ const DEMO_ROLES = [
   {
     role: 'Patient',
     icon: UserRound,
-    email: 'alex.johnson@example.com',
+    email: 'rahul.verma@example.com',
     text: 'Book visits, view prescriptions, bills and medical files.',
   },
 ];

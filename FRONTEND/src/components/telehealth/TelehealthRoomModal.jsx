@@ -40,8 +40,8 @@ export const TelehealthRoomModal = ({ isOpen, onClose, patient = null, doctor = 
 
   // In-Call Live Chat
   const [chatMessages, setChatMessages] = useState([
-    { sender: 'doctor', name: doctor?.name || 'Dr. Sarah Jenkins', time: 'Just now', text: 'Hello! I can see you clearly. How are you feeling today?' },
-    { sender: 'patient', name: patient?.name || 'Alex Johnson', time: 'Just now', text: 'Doctor, I had mild chest heaviness this morning while walking.' },
+    { sender: 'doctor', name: doctor?.name || 'Dr. Priya Sharma', time: 'Just now', text: 'Hello! I can see you clearly. How are you feeling today?' },
+    { sender: 'patient', name: patient?.name || 'Rahul Verma', time: 'Just now', text: 'Doctor, I had mild chest heaviness this morning while walking.' },
   ]);
   const [newMessage, setNewMessage] = useState('');
 
@@ -140,7 +140,7 @@ export const TelehealthRoomModal = ({ isOpen, onClose, patient = null, doctor = 
       ...prev,
       {
         sender: 'doctor',
-        name: doctor?.name || 'Dr. Sarah Jenkins',
+        name: doctor?.name || 'Dr. Priya Sharma',
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         text: newMessage.trim(),
       },
@@ -174,7 +174,7 @@ export const TelehealthRoomModal = ({ isOpen, onClose, patient = null, doctor = 
             <span className="portal-live-dot" />
             <strong style={{ color: 'var(--primary-800)' }}>Encrypted room</strong>
             <span style={{ color: 'var(--slate-600)' }}>
-              Connected via WebRTC with {patient?.name || 'Alex Johnson'} ({patient?.patientId || 'PAT-1001'})
+              Connected via WebRTC with {patient?.name || 'Rahul Verma'} ({patient?.patientId || 'PAT-1001'})
             </span>
           </div>
 
@@ -226,7 +226,7 @@ export const TelehealthRoomModal = ({ isOpen, onClose, patient = null, doctor = 
                   }}
                 >
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
-                  <span style={{ fontWeight: '700' }}>{patient?.name || 'Alex Johnson'} (Patient Stream)</span>
+                  <span style={{ fontWeight: '700' }}>{patient?.name || 'Rahul Verma'} (Patient Stream)</span>
                 </div>
 
                 {/* Vitals Telemetry Box on Video */}
@@ -420,7 +420,7 @@ export const TelehealthRoomModal = ({ isOpen, onClose, patient = null, doctor = 
                 {/* Patient Summary Card */}
                 <div className="clinical-summary">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <strong>Patient:</strong> <span>{patient?.name || 'Alex Johnson'} ({patient?.patientId || 'PAT-1001'})</span>
+                    <strong>Patient:</strong> <span>{patient?.name || 'Rahul Verma'} ({patient?.patientId || 'PAT-1001'})</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                     <strong>Blood Group:</strong> <span>{patient?.bloodGroup || 'O+'}</span>
