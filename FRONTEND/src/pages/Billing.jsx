@@ -36,7 +36,7 @@ export const Billing = () => {
     patientId: '',
     doctorId: '',
     items: [
-      { category: 'Consultation', description: 'Clinical Consultation Fee', quantity: 1, unitPrice: 60 },
+      { category: 'Consultation', description: 'Clinical Consultation Fee', quantity: 1, unitPrice: 500 },
     ],
     discountPercent: 0,
     taxPercent: 5,
@@ -145,7 +145,7 @@ export const Billing = () => {
         setInvoiceForm({
           patientId: '',
           doctorId: '',
-          items: [{ category: 'Consultation', description: 'Clinical Consultation Fee', quantity: 1, unitPrice: 60 }],
+          items: [{ category: 'Consultation', description: 'Clinical Consultation Fee', quantity: 1, unitPrice: 500 }],
           discountPercent: 0,
           taxPercent: 5,
           paidAmount: 0,
