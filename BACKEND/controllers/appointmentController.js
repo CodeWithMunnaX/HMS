@@ -115,6 +115,11 @@ const bookAppointment = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Doctor not found' });
     }
 
+    // Nobody can book a time that is already over
+    if (isPastSlot(String(appointmentDate).slice(0, 10), timeSlot)) {
+      return res.status(400).json({ success: false, message: 'This time is already over. Please pick a later time.' });
+    }
+
     const appDate = new Date(appointmentDate);
     const startOfDay = new Date(new Date(appDate).setHours(0, 0, 0, 0));
     const endOfDay = new Date(new Date(appDate).setHours(23, 59, 59, 999));
@@ -221,6 +226,33 @@ const updateAppointment = async (req, res, next) => {
   }
 };
 
+// The hospital runs on India time, whatever the server clock says.
+const HOSPITAL_TZ = process.env.HOSPITAL_TZ || 'Asia/Kolkata';
+const hospitalNow = () => {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', { timeZone: HOSPITAL_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date())
+      .map((p) => [p.type, p.value]),
+  );
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+};
+// "02:00 PM - 03:00 PM" -> minutes after midnight at which the slot starts
+const slotStartMinutes = (slot) => {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(slot || '');
+  if (!m) return null;
+  const hour = (Number(m[1]) % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0);
+  return hour * 60 + Number(m[2]);
+};
+// A slot is over once the day is past, or it is today and its start time has gone by
+const isPastSlot = (date, slot) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return false;
+  const now = hospitalNow();
+  if (date < now.day) return true;
+  if (date > now.day) return false;
+  const start = slotStartMinutes(slot);
+  return start !== null && start <= now.minutes;
+};
+
 // @desc    Get doctor's available slots for a specific date
 // @route   GET /api/appointments/slots/:doctorId
 // @access  Public
@@ -258,10 +290,10 @@ const getAvailableSlots = async (req, res, next) => {
       bookedSlots = booked.map((b) => b.timeSlot);
     }
 
-    const slotsWithStatus = allSlots.map((slot) => ({
-      slot,
-      isAvailable: !bookedSlots.includes(slot),
-    }));
+    const slotsWithStatus = allSlots.map((slot) => {
+      const isPast = isPastSlot(date, slot);
+      return { slot, isAvailable: !isPast && !bookedSlots.includes(slot), isPast };
+    });
 
     res.json({
       success: true,
@@ -278,4 +310,5 @@ module.exports = {
   bookAppointment,
   updateAppointment,
   getAvailableSlots,
+  isPastSlot,
 };

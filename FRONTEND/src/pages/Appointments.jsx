@@ -580,7 +580,7 @@ export const Appointments = () => {
                     >
                       <span>{s.slot}</span>
                       <span style={{ fontSize: '0.65rem', opacity: 0.8, fontWeight: '600' }}>
-                        {s.isAvailable ? (isSelected ? 'Selected' : 'Available') : 'Booked'}
+                        {s.isAvailable ? (isSelected ? 'Selected' : 'Available') : s.isPast ? 'Over' : 'Booked'}
                       </span>
                     </button>
                   );
