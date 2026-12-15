@@ -819,7 +819,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                     >
                       <span>{s.slot}</span>
                       <span style={{ fontSize: '0.7rem', opacity: 0.85, fontWeight: '600' }}>
-                        {s.isAvailable ? (isSelected ? 'Chosen' : 'Free') : 'Taken'}
+                        {s.isAvailable ? (isSelected ? 'Chosen' : 'Free') : s.isPast ? 'Over' : 'Taken'}
                       </span>
                     </button>
                   );
