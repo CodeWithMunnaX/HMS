@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
+const mongoose = require('mongoose');
 const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
@@ -38,6 +39,8 @@ const limiter = (max) =>
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
+    // Shows whether the API can reach MongoDB, so a paused database is visible here
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
     system: 'CarePulse Hospital Management System API',
     time: new Date().toISOString(),
     version: '1.1.0',

@@ -67,6 +67,7 @@ describe('health and sign-in', () => {
     const res = await request(app).get('/api/health');
     assert.equal(res.status, 200);
     assert.equal(res.body.status, 'healthy');
+    assert.equal(res.body.database, 'connected');
   });
 
   test('wrong password is refused', async () => {
