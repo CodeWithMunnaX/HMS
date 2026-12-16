@@ -55,7 +55,7 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
   const [selectedRxForPrint, setSelectedRxForPrint] = useState(null);
   const [viewScanFile, setViewScanFile] = useState(null);
   const [isTelehealthOpen, setIsTelehealthOpen] = useState(false);
-  const [telehealthPatient, setTelehealthPatient] = useState(null);
+  const [telehealthAppointment, setTelehealthAppointment] = useState(null);
   const [isPathologyOpen, setIsPathologyOpen] = useState(false);
   const [pathologyPatient, setPathologyPatient] = useState(null);
 
@@ -240,15 +240,6 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
           <button
             className="btn btn-secondary"
             onClick={() => {
-              setTelehealthPatient(null);
-              setIsTelehealthOpen(true);
-            }}
-          >
-            <Video size={16} /> Video Consult
-          </button>
-          <button
-            className="btn btn-secondary"
-            onClick={() => {
               setPathologyPatient(null);
               setIsPathologyOpen(true);
             }}
@@ -385,16 +376,18 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
                         </td>
                         <td>
                           <div className="portal-row-actions">
-                            <button
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => {
-                                setTelehealthPatient(app.patient);
-                                setIsTelehealthOpen(true);
-                              }}
-                              title="Start Telehealth Video Consultation"
-                            >
-                              <Video size={13} /> Video
-                            </button>
+                            {!['Completed', 'Cancelled', 'No Show'].includes(app.status) && (
+                              <button
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => {
+                                  setTelehealthAppointment(app);
+                                  setIsTelehealthOpen(true);
+                                }}
+                                title="Start a video consultation with this patient"
+                              >
+                                <Video size={13} /> Video
+                              </button>
+                            )}
 
                             {app.status === 'Scheduled' || app.status === 'Confirmed' ? (
                               <button
@@ -1031,10 +1024,15 @@ export const DoctorPortal = ({ subTab = 'overview', setSubTab }) => {
         isOpen={isTelehealthOpen}
         onClose={() => {
           setIsTelehealthOpen(false);
-          setTelehealthPatient(null);
+          setTelehealthAppointment(null);
         }}
-        patient={telehealthPatient}
-        doctor={user}
+        appointment={telehealthAppointment}
+        role="Doctor"
+        onNotesSaved={(notes) =>
+          setAppointments((prev) =>
+            prev.map((a) => (a._id === telehealthAppointment?._id ? { ...a, consultationNotes: notes } : a))
+          )
+        }
       />
 
       {/* Smart Pathology Lab Report Generator Modal */}

@@ -16,8 +16,8 @@ every home page, and clear messages when something is missing.
 
 | Role | Main jobs |
 | --- | --- |
-| **Patient** | Book a visit (doctor → day → free time → problem), get a token number, cancel a visit, see and print medicines, see bills and reports, ask the help chat |
-| **Doctor** | See today's patients in token order, call the next one, write medicines (the visit is then marked done), look at scans and reports |
+| **Patient** | Book a visit (doctor → day → free time → problem), get a token number, cancel a visit, join a video call with the doctor, see and print medicines, see bills and reports, ask the help chat |
+| **Doctor** | See today's patients in token order, call the next one, see a patient on video and save consultation notes, write medicines (the visit is then marked done), look at scans and reports |
 | **Front desk** | Register patients, book visits for them, make itemised bills and record payments, give beds and free them when a patient goes home |
 | **Admin** | Everything the front desk does, plus doctors, revenue and occupancy |
 
@@ -28,6 +28,7 @@ React 19 + Vite (Vercel)  ──HTTPS/JSON──►  Express 5 API (Render)  ─
    role-based portals                       JWT auth, RBAC, rate limits     Mongoose models
    history-based routing                    helmet, CORS allow-list
                                                     │
+                                                    ├─► Socket.IO signaling for video calls
                                                     ├─► Cloudinary (scans, reports)
                                                     └─► Gemini (help chat, scan reading; optional)
 ```
@@ -51,6 +52,11 @@ React 19 + Vite (Vercel)  ──HTTPS/JSON──►  Express 5 API (Render)  ─
   instead of returning a made-up report. It only fetches images from Cloudinary or the
   fixed sample-image hosts, with redirects off, so it cannot be used to reach internal
   addresses (SSRF).
+- **Real video consultations.** Each appointment is a private call room for its doctor
+  and patient only (checked on the server with the same JWT). Video and audio go
+  browser-to-browser over WebRTC using free public STUN servers; the API only passes the
+  connection details and in-call chat along, and records nothing. Screen sharing swaps
+  the video track without reconnecting. Very strict networks would also need a TURN relay.
 - **Privacy in the chat.** Visitors and patients never get other patients' data in the
   chat's context; staff get hospital-wide data they can already see in the app.
 - **Abuse limits.** Rate limits on sign-in, sign-up, chat and scan reading; `helmet`
@@ -61,8 +67,8 @@ React 19 + Vite (Vercel)  ──HTTPS/JSON──►  Express 5 API (Render)  ─
 
 | Suite | What it covers | Run |
 | --- | --- | --- |
-| API (24 tests, `node:test` + supertest, real MongoDB) | sign-in, role rules, patient data isolation, booking and double booking, cancel rules, prescriptions, bills and payments, beds, chat privacy, scan reader safety | `cd BACKEND && npm test` |
-| Browser (7 tests, Playwright) | a patient books and cancels a visit, a doctor writes medicines that the patient then sees, the front desk makes a bill and takes payment, gives and frees a bed, sign-up, chat | `cd FRONTEND && npm run e2e` |
+| API (31 tests, `node:test` + supertest + socket.io-client, real MongoDB) | sign-in, role rules, patient data isolation, booking and double booking, cancel rules, prescriptions, bills and payments, beds, chat privacy, scan reader safety, who may join a video call | `cd BACKEND && npm test` |
+| Browser (9 tests, Playwright) | a patient books and cancels a visit, a doctor writes medicines that the patient then sees, doctor and patient connect on a video call in two browsers (fake camera), chat and save notes, the front desk makes a bill and takes payment, gives and frees a bed, sign-up, chat | `cd FRONTEND && npm run e2e` |
 
 GitHub Actions runs both suites, the linter and the production build on every pull request.
 
@@ -126,6 +132,7 @@ All routes start with `/api`. Send `Authorization: Bearer <token>` for private r
 | Files | `POST /upload`, `GET /upload/files`, `DELETE /upload/files/:id` | signed in; patients only their own |
 | Help chat | `POST /chatbot/query` | public, richer when signed in |
 | Scan reader | `POST /ai/analyze-scan` | doctors and staff |
+| Video calls | Socket.IO at `/socket.io`: `join`, `signal`, `chat`, `leave` | the appointment's doctor and patient |
 
 ## Project layout
 

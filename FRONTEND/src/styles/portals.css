@@ -965,3 +965,81 @@
 .how-guide-btn {
   margin-top: 0.5rem;
 }
+
+/* Video consultation room */
+.tele-room { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.85fr); gap: 1.25rem; }
+.tele-main { min-width: 0; }
+.tele-stage {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 14px;
+  background: #0f172a; display: flex; align-items: center; justify-content: center;
+}
+.tele-remote { width: 100%; height: 100%; object-fit: cover; background: #0f172a; }
+.tele-placeholder { text-align: center; color: #e2e8f0; padding: 1.5rem; max-width: 420px; }
+.tele-avatar {
+  width: 84px; height: 84px; margin: 0 auto 0.75rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #1e293b; border: 1px solid #334155; font-size: 1.6rem; font-weight: 700; color: #f8fafc;
+}
+.tele-placeholder-title { font-weight: 700; font-size: 1.05rem; color: #f8fafc; margin: 0; }
+.tele-placeholder-text { margin: 0.35rem 0 0; font-size: 0.875rem; color: #cbd5e1; }
+.tele-placeholder-hint { margin: 0.6rem 0 0; font-size: 0.78rem; color: #94a3b8; }
+.tele-spin { animation: tele-spin 1s linear infinite; margin-top: 0.75rem; }
+@keyframes tele-spin { to { transform: rotate(360deg); } }
+.tele-status {
+  position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 6px;
+  padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+  background: rgba(15, 23, 42, 0.75); color: #e2e8f0;
+}
+.tele-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+.tele-status-live .tele-dot { background: #22c55e; }
+.tele-status-error .tele-dot { background: #ef4444; }
+.tele-self {
+  position: absolute; right: 12px; bottom: 12px; width: 168px; aspect-ratio: 4 / 3; overflow: hidden;
+  border-radius: 10px; background: #1e293b; border: 2px solid rgba(255, 255, 255, 0.25);
+}
+.tele-self-video { width: 100%; height: 100%; object-fit: cover; }
+.tele-self-off { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.75rem; }
+.tele-self-label {
+  position: absolute; left: 6px; bottom: 5px; padding: 1px 6px; border-radius: 4px;
+  font-size: 0.68rem; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.6);
+}
+.tele-note {
+  display: flex; align-items: center; gap: 6px; margin-top: 0.75rem; padding: 0.5rem 0.75rem;
+  font-size: 0.8rem; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+}
+.tele-btn {
+  width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--slate-200); background: #fff; color: var(--slate-700); cursor: pointer;
+}
+.tele-btn:hover:not(:disabled) { background: var(--slate-50); }
+.tele-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.tele-btn.is-off { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+.tele-btn.is-active { background: var(--primary-50); border-color: var(--primary-200, var(--primary-100)); color: var(--primary-700, var(--primary-600)); }
+.tele-end { border-radius: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.tele-privacy { display: flex; align-items: center; gap: 6px; margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--slate-500); }
+.tele-side { display: flex; flex-direction: column; min-height: 0; }
+.tele-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 0.9rem; background: var(--slate-100); border-radius: 10px; }
+.tele-tabs button {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 0.45rem; border: 0; border-radius: 8px; background: transparent; font-size: 0.8125rem;
+  font-weight: 600; color: var(--slate-600); cursor: pointer;
+}
+.tele-tabs button.is-active { background: #fff; color: var(--slate-900); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+.tele-badge { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--primary-600); color: #fff; font-size: 0.68rem; }
+.tele-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.tele-allergy { color: #b91c1c; font-weight: 700; }
+.tele-notes { min-height: 160px; resize: vertical; font-size: 0.8125rem; }
+.tele-save { margin-top: 0.75rem; justify-content: center; }
+.tele-hint { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--slate-500); }
+.tele-chat {
+  flex: 1; min-height: 240px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;
+  padding: 0.75rem; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 10px;
+}
+.tele-msg { align-self: flex-start; max-width: 85%; padding: 0.45rem 0.7rem; border-radius: 10px; background: #fff; border: 1px solid var(--slate-200); font-size: 0.8125rem; }
+.tele-msg.is-mine { align-self: flex-end; background: var(--primary-50); border-color: var(--primary-100); }
+.tele-msg-meta { font-size: 0.68rem; font-weight: 600; color: var(--slate-500); margin-bottom: 2px; }
+.tele-chat-form { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+@media (max-width: 860px) {
+  .tele-room { grid-template-columns: 1fr; }
+  .tele-self { width: 112px; }
+}
