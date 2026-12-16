@@ -79,7 +79,7 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
   const [submittingBooking, setSubmittingBooking] = useState(false);
   const [isTriageOpen, setIsTriageOpen] = useState(false);
   const [isTelehealthOpen, setIsTelehealthOpen] = useState(false);
-  const [telehealthDoc, setTelehealthDoc] = useState(null);
+  const [telehealthAppointment, setTelehealthAppointment] = useState(null);
   const [isPathologyOpen, setIsPathologyOpen] = useState(false);
 
   useEffect(() => {
@@ -464,16 +464,18 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
                       <StatusBadge status={app.status} />
                     </td>
                     <td>
-                      <button
-                        className="btn btn-outline-primary btn-sm"
-                        onClick={() => {
-                          setTelehealthDoc(app.doctor?.user);
-                          setIsTelehealthOpen(true);
-                        }}
-                        title="Join Virtual Video Consultation"
-                      >
-                        <Video size={13} /> Join Video
-                      </button>
+                      {['Scheduled', 'Confirmed', 'In Consultation'].includes(app.status) && (
+                        <button
+                          className="btn btn-outline-primary btn-sm"
+                          onClick={() => {
+                            setTelehealthAppointment(app);
+                            setIsTelehealthOpen(true);
+                          }}
+                          title="Join the video consultation for this appointment"
+                        >
+                          <Video size={13} /> Join video
+                        </button>
+                      )}
                       {['Scheduled', 'Confirmed'].includes(app.status) && (
                         <button
                           className="btn btn-danger-soft btn-sm"
@@ -1107,10 +1109,10 @@ export const PatientPortal = ({ subTab = 'overview', setSubTab }) => {
         isOpen={isTelehealthOpen}
         onClose={() => {
           setIsTelehealthOpen(false);
-          setTelehealthDoc(null);
+          setTelehealthAppointment(null);
         }}
-        patient={user}
-        doctor={telehealthDoc}
+        appointment={telehealthAppointment}
+        role="Patient"
       />
 
       {/* Smart Pathology Lab Report Generator Modal */}
