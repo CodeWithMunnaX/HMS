@@ -89,6 +89,10 @@ npm ci
 npm run dev                 # http://localhost:5173
 ```
 
+On Windows use `copy` instead of `cp`. The first start finds an empty database and fills it with a demo hospital: doctors, patients, visits, medicines, bills and beds. Sign in with one of the demo accounts below.
+
+A database that already has its own data is never wiped or filled. For a real hospital, start with `SEED_DEMO=false` in `.env`, so that no demo accounts with public passwords exist.
+
 Browser tests expect both to be running on a fresh database:
 
 ```bash
@@ -112,6 +116,7 @@ cd FRONTEND && npx playwright install chromium && npm run e2e
 | `JWT_SECRET` | in production | Signs sign-in tokens (the server refuses to start without it in production) |
 | `CORS_ORIGIN` | recommended | Comma-separated sites allowed to call the API, e.g. `https://hms.codewithmunnax.com` |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | optional | File storage; without them files are kept as data URLs |
+| `SEED_DEMO` | optional | `false` keeps an empty database empty (use it for a real hospital) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | optional | AI answers in the help chat and scan reading |
 
 The web app reads `VITE_API_URL` (default `http://localhost:5000/api`).

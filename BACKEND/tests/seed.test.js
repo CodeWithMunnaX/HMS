@@ -24,6 +24,7 @@ test('old demo data is replaced without dropping the database', async () => {
   await User.create({ name: 'Old Doctor', email: 'old@example.com', password: 'OldUser@123', role: 'Doctor' });
 
   const { db } = mongoose.connection;
+  await db.collection('seed_meta').insertOne({ _id: 'demo', version: 'older' });
   const original = db.dropDatabase;
   db.dropDatabase = async () => { throw new Error('user is not allowed to do action [dropDatabase]'); };
   try {
@@ -40,4 +41,22 @@ test('old demo data is replaced without dropping the database', async () => {
   const users = await User.countDocuments();
   await seedData();
   assert.equal(await User.countDocuments(), users, 'a second start changes nothing');
+});
+
+test('a database with its own data is never wiped or filled', async () => {
+  await mongoose.connection.dropDatabase();
+  await User.create({ name: 'Real Doctor', email: 'real@example.com', password: 'RealUser@123', role: 'Doctor' });
+  await seedData();
+  assert.equal(await User.countDocuments(), 1);
+});
+
+test('SEED_DEMO=false keeps an empty database empty', async () => {
+  await mongoose.connection.dropDatabase();
+  process.env.SEED_DEMO = 'false';
+  try {
+    await seedData();
+  } finally {
+    delete process.env.SEED_DEMO;
+  }
+  assert.equal(await User.countDocuments(), 0);
 });
