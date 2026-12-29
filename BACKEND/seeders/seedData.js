@@ -11,7 +11,9 @@ const MedicalFile = require('../models/MedicalFile');
 // Demo data for a mid-sized multi-speciality hospital in Patna.
 // Bump SEED_VERSION whenever this file changes: on the next start the demo
 // database is wiped and filled again, so the live demo always matches the code.
-// Set KEEP_DATA=true to never wipe (for a database that holds data you need).
+// Only a database this file filled itself (it has a seed_meta record) is ever wiped.
+// Set KEEP_DATA=true to never wipe, and SEED_DEMO=false to never add demo data
+// (for a real hospital).
 const SEED_VERSION = '2026-12-15.india-v2';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -246,8 +248,8 @@ const resetIfOutdated = async () => {
   const hasUsers = (await User.countDocuments()) > 0;
   if (current?.version === SEED_VERSION) return false;
   if (hasUsers) {
-    if (process.env.KEEP_DATA === 'true') return false;
-    console.log(`[HMS Seeder]: Demo data is from version ${current?.version || 'unknown'}, refreshing to ${SEED_VERSION}.`);
+    if (!current || process.env.KEEP_DATA === 'true') return false;
+    console.log(`[HMS Seeder]: Demo data is from version ${current.version}, refreshing to ${SEED_VERSION}.`);
     // Clear records instead of dropping the database: an Atlas readWrite user
     // is not allowed to run dropDatabase.
     const collections = await mongoose.connection.db.collections();
@@ -259,13 +261,16 @@ const resetIfOutdated = async () => {
 
 const seedData = async () => {
   try {
+    if (process.env.SEED_DEMO === 'false') return;
     const needsSeed = await resetIfOutdated();
     if (!needsSeed && (await User.countDocuments()) > 0) {
-      console.log('[HMS Seeder]: Demo data is up to date.');
+      console.log('[HMS Seeder]: The database already has data, nothing to add.');
       return;
     }
 
     console.log('[HMS Seeder]: Filling the demo hospital...');
+    // Marked first, so that a start that breaks off halfway is filled again.
+    await mongoose.connection.db.collection('seed_meta').updateOne({ _id: 'demo' }, { $set: { version: 'unfinished' } }, { upsert: true });
 
     await User.create(ADMIN);
     for (const s of STAFF) await User.create(s);
