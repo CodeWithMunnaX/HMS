@@ -1,8 +1,7 @@
-const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
+const { canAccessPatient, patientFilter, notFound } = require('../middlewares/access');
 const Prescription = require('../models/Prescription');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
-const Patient = require('../models/Patient');
 
 // @desc    Get all prescriptions (filtered by doctor/patient)
 // @route   GET /api/prescriptions
@@ -15,14 +14,10 @@ const getPrescriptions = async (req, res, next) => {
     if (req.user && req.user.role === 'Doctor') {
       const doc = await Doctor.findOne({ user: req.user._id });
       if (doc) query.doctor = doc._id;
-    } else if (req.user && req.user.role === 'Patient') {
-      const pat = await Patient.findOne({ user: req.user._id });
-      if (pat) query.patient = pat._id;
     }
 
-    if (patientId) query.patient = patientId;
     // A patient only ever sees their own records, whatever filter was sent
-    if (req.user && req.user.role === 'Patient') query.patient = (await ownPatientId(req.user)) || null;
+    Object.assign(query, await patientFilter(req.user, patientId));
     if (doctorId) query.doctor = doctorId;
 
     const prescriptions = await Prescription.find(query)
@@ -89,6 +84,8 @@ const createPrescription = async (req, res, next) => {
       attachments,
     } = req.body;
 
+    if (!(await canAccessPatient(req.user, patientId))) return notFound(res, 'Patient');
+
     // If doctor is creating it, auto-resolve their Doctor profile
     if (req.user && req.user.role === 'Doctor' && !doctorId) {
       const doc = await Doctor.findOne({ user: req.user._id });
@@ -141,7 +138,7 @@ const createPrescription = async (req, res, next) => {
 
 // @desc    Verify and fetch prescription from scanned QR Code or Prescription ID
 // @route   POST /api/prescriptions/verify-qr
-// @access  Private (Pharmacy, Staff, Doctor, Admin)
+// @access  Private (staff and doctors; a patient only their own)
 const verifyQrPrescription = async (req, res, next) => {
   try {
     const { qrData, code } = req.body;
@@ -182,7 +179,8 @@ const verifyQrPrescription = async (req, res, next) => {
         .populate('appointment');
     }
 
-    if (!prescription) {
+    // A code of someone else's prescription gets the same answer as a wrong code
+    if (!prescription || !(await canAccessPatient(req.user, prescription.patient))) {
       return res.status(404).json({
         success: false,
         message: `No matching prescription found for code: "${input}". Please verify the QR code.`,
@@ -214,8 +212,8 @@ const dispensePrescription = async (req, res, next) => {
         populate: { path: 'user', select: 'name email avatar' },
       });
 
-    if (!prescription) {
-      return res.status(404).json({ success: false, message: 'Prescription not found' });
+    if (!prescription || !(await canAccessPatient(req.user, prescription.patient))) {
+      return notFound(res, 'Prescription');
     }
 
     prescription.dispenseStatus = 'Dispensed';

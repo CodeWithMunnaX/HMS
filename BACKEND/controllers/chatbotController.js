@@ -1,3 +1,4 @@
+const { hiddenPatientIds, patientFilter } = require('../middlewares/access');
 const Patient = require('../models/Patient');
 const Doctor = require('../models/Doctor');
 const Appointment = require('../models/Appointment');
@@ -73,16 +74,18 @@ const loadPatientContext = async (user) => {
 };
 
 // Hospital-wide data for staff and doctors, who can already see it in the app.
-const loadStaffContext = async () => {
+const loadStaffContext = async (user) => {
+  const hidden = await hiddenPatientIds(user);
+  const visible = await patientFilter(user);
   const [patients, appointments, beds, invoices] = await Promise.all([
-    Patient.find().select('patientId name age gender bloodGroup phone allergies admissionStatus').limit(50),
-    Appointment.find()
+    Patient.find({ _id: { $nin: hidden } }).select('patientId name age gender bloodGroup phone allergies admissionStatus').limit(50),
+    Appointment.find(visible)
       .populate('patient', 'name patientId')
       .populate({ path: 'doctor', populate: { path: 'user', select: 'name' } })
       .sort({ appointmentDate: -1 })
       .limit(30),
-    Bed.find().populate('currentPatient', 'name patientId'),
-    Invoice.find().populate('patient', 'name').sort({ issueDate: -1 }).limit(30),
+    Bed.find().populate({ path: 'currentPatient', match: { _id: { $nin: hidden } }, select: 'name patientId' }),
+    Invoice.find(visible).populate('patient', 'name').sort({ issueDate: -1 }).limit(30),
   ]);
   return {
     patients: patients.map((p) => ({
@@ -202,7 +205,7 @@ const processChatQuery = async (req, res, next) => {
     const role = req.user?.role || null;
     const ctx = await loadPublicContext();
     if (role === 'Patient') ctx.patient = await loadPatientContext(req.user);
-    if (STAFF_ROLES.includes(role)) ctx.staff = await loadStaffContext();
+    if (STAFF_ROLES.includes(role)) ctx.staff = await loadStaffContext(req.user);
 
     const contents = [];
     if (Array.isArray(history)) {

@@ -1,4 +1,4 @@
-const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
+const { hiddenPatientIds, canAccessPatient, notFound } = require('../middlewares/access');
 const Patient = require('../models/Patient');
 const Appointment = require('../models/Appointment');
 const Prescription = require('../models/Prescription');
@@ -11,7 +11,7 @@ const MedicalFile = require('../models/MedicalFile');
 const getAllPatients = async (req, res, next) => {
   try {
     const { search, bloodGroup, admissionStatus } = req.query;
-    let query = {};
+    const query = { _id: { $nin: await hiddenPatientIds(req.user) } };
 
     if (bloodGroup) {
       query.bloodGroup = bloodGroup;
@@ -123,8 +123,8 @@ const createPatient = async (req, res, next) => {
 const updatePatient = async (req, res, next) => {
   try {
     let patient = await Patient.findById(req.params.id);
-    if (!patient) {
-      return res.status(404).json({ success: false, message: 'Patient not found' });
+    if (!patient || !(await canAccessPatient(req.user, patient._id))) {
+      return notFound(res, 'Patient');
     }
 
     patient = await Patient.findByIdAndUpdate(req.params.id, req.body, {

@@ -1,6 +1,5 @@
-const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
+const { canAccessPatient, patientFilter, notFound } = require('../middlewares/access');
 const Invoice = require('../models/Invoice');
-const Patient = require('../models/Patient');
 
 // @desc    Get all invoices with filters
 // @route   GET /api/billing/invoices
@@ -10,14 +9,8 @@ const getInvoices = async (req, res, next) => {
     const { patientId, paymentStatus, search } = req.query;
     let query = {};
 
-    if (req.user && req.user.role === 'Patient') {
-      const pat = await Patient.findOne({ user: req.user._id });
-      if (pat) query.patient = pat._id;
-    }
-
-    if (patientId) query.patient = patientId;
     // A patient only ever sees their own records, whatever filter was sent
-    if (req.user && req.user.role === 'Patient') query.patient = (await ownPatientId(req.user)) || null;
+    Object.assign(query, await patientFilter(req.user, patientId));
     if (paymentStatus) query.paymentStatus = paymentStatus;
 
     let invoices = await Invoice.find(query)
@@ -87,6 +80,8 @@ const createInvoice = async (req, res, next) => {
       paymentMethod = 'Pending',
       notes,
     } = req.body;
+
+    if (!(await canAccessPatient(req.user, patientId))) return notFound(res, 'Patient');
 
     if (!items || !items.length) {
       return res.status(400).json({ success: false, message: 'Please add at least one line item to invoice' });
@@ -164,8 +159,8 @@ const recordPayment = async (req, res, next) => {
     }
     const invoice = await Invoice.findById(req.params.id);
 
-    if (!invoice) {
-      return res.status(404).json({ success: false, message: 'Invoice not found' });
+    if (!invoice || !(await canAccessPatient(req.user, invoice.patient))) {
+      return notFound(res, 'Invoice');
     }
 
     if (invoice.paymentStatus === 'Paid') {
