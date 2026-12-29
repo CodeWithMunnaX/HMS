@@ -1,3 +1,4 @@
+const { hiddenPatientIds, canAccessPatient, notFound } = require('../middlewares/access');
 const Bed = require('../models/Bed');
 const Patient = require('../models/Patient');
 
@@ -13,8 +14,21 @@ const getBeds = async (req, res, next) => {
     if (status) query.status = status;
     if (floor) query.floor = floor;
 
+    // Patients see which beds are free, never who is in the others
+    if (req.user.role === 'Patient') {
+      const freeOrNot = await Bed.find(query)
+        .select('bedNumber wardType floor roomNumber dailyRate status')
+        .sort({ wardType: 1, bedNumber: 1 });
+      return res.json({ success: true, count: freeOrNot.length, data: freeOrNot });
+    }
+
+    const hidden = await hiddenPatientIds(req.user);
     const beds = await Bed.find(query)
-      .populate('currentPatient', 'patientId name age gender phone bloodGroup admissionStatus')
+      .populate({
+        path: 'currentPatient',
+        match: { _id: { $nin: hidden } },
+        select: 'patientId name age gender phone bloodGroup admissionStatus',
+      })
       .populate({
         path: 'attendingDoctor',
         populate: { path: 'user', select: 'name department avatar' },
@@ -48,8 +62,8 @@ const allocateBed = async (req, res, next) => {
     }
 
     const patient = await Patient.findById(patientId);
-    if (!patient) {
-      return res.status(404).json({ success: false, message: 'Patient not found' });
+    if (!patient || !(await canAccessPatient(req.user, patient._id))) {
+      return notFound(res, 'Patient');
     }
 
     if (patient.currentBed && String(patient.currentBed) !== String(bed._id)) {
@@ -92,8 +106,8 @@ const allocateBed = async (req, res, next) => {
 const dischargeBed = async (req, res, next) => {
   try {
     const bed = await Bed.findById(req.params.id);
-    if (!bed) {
-      return res.status(404).json({ success: false, message: 'Bed not found' });
+    if (!bed || !(await canAccessPatient(req.user, bed.currentPatient))) {
+      return notFound(res, 'Bed');
     }
 
     if (bed.status !== 'Occupied' || !bed.currentPatient) {

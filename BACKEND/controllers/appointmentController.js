@@ -1,7 +1,6 @@
-const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
+const { ownPatientId, canAccessPatient, patientFilter, notFound } = require('../middlewares/access');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
-const Patient = require('../models/Patient');
 
 // @desc    Get all appointments with filters
 // @route   GET /api/appointments
@@ -15,15 +14,11 @@ const getAppointments = async (req, res, next) => {
     if (req.user && req.user.role === 'Doctor') {
       const doc = await Doctor.findOne({ user: req.user._id });
       if (doc) query.doctor = doc._id;
-    } else if (req.user && req.user.role === 'Patient') {
-      const pat = await Patient.findOne({ user: req.user._id });
-      if (pat) query.patient = pat._id;
     }
 
     if (doctorId) query.doctor = doctorId;
-    if (patientId) query.patient = patientId;
     // A patient only ever sees their own records, whatever filter was sent
-    if (req.user && req.user.role === 'Patient') query.patient = (await ownPatientId(req.user)) || null;
+    Object.assign(query, await patientFilter(req.user, patientId));
     if (status) query.status = status;
     if (department) query.department = department;
 
@@ -108,6 +103,8 @@ const bookAppointment = async (req, res, next) => {
         message: 'Please choose a doctor, a date and a time, and tell us the reason for the visit',
       });
     }
+
+    if (!(await canAccessPatient(req.user, patientId))) return notFound(res, 'Patient');
 
     // Verify doctor exists
     const doctor = await Doctor.findById(doctorId);

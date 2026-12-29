@@ -1,4 +1,4 @@
-const { ownPatientId, canAccessPatient, notFound } = require('../middlewares/access');
+const { ownPatientId, canAccessPatient, patientFilter, notFound } = require('../middlewares/access');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../config/cloudinary');
 const MedicalFile = require('../models/MedicalFile');
 
@@ -17,6 +17,10 @@ const uploadFile = async (req, res, next) => {
       if (!req.body.patientId) {
         return res.status(400).json({ success: false, message: 'Patient profile not found for this account' });
       }
+    }
+
+    if (req.body.patientId && !(await canAccessPatient(req.user, req.body.patientId))) {
+      return notFound(res, 'Patient');
     }
 
     const folder = req.body.folder || 'carepulse_hms';
@@ -61,8 +65,7 @@ const getMedicalFiles = async (req, res, next) => {
     const { patientId, category } = req.query;
     let query = {};
 
-    if (patientId) query.patient = patientId;
-    if (req.user.role === 'Patient') query.patient = (await ownPatientId(req.user)) || null;
+    Object.assign(query, await patientFilter(req.user, patientId));
     if (category) query.category = category;
 
     const files = await MedicalFile.find(query)

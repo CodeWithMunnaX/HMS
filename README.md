@@ -57,6 +57,9 @@ React 19 + Vite (Vercel)  ──HTTPS/JSON──►  Express 5 API (Render)  ─
   browser-to-browser over WebRTC using free public STUN servers; the API only passes the
   connection details and in-call chat along, and records nothing. Screen sharing swaps
   the video track without reconnecting. Very strict networks would also need a TURN relay.
+- **Privacy on a public demo.** The demo staff passwords are public, so on a hosted demo
+  staff cannot see or change people who signed up there; they work with the sample
+  patients. A patient sees which beds are free, never who is in the others.
 - **Privacy in the chat.** Visitors and patients never get other patients' data in the
   chat's context; staff get hospital-wide data they can already see in the app.
 - **Abuse limits.** Rate limits on sign-in, sign-up, chat and scan reading; `helmet`
@@ -67,7 +70,7 @@ React 19 + Vite (Vercel)  ──HTTPS/JSON──►  Express 5 API (Render)  ─
 
 | Suite | What it covers | Run |
 | --- | --- | --- |
-| API (31 tests, `node:test` + supertest + socket.io-client, real MongoDB) | sign-in, role rules, patient data isolation, booking and double booking, cancel rules, prescriptions, bills and payments, beds, chat privacy, scan reader safety, who may join a video call | `cd BACKEND && npm test` |
+| API (38 tests, `node:test` + supertest + socket.io-client, real MongoDB) | sign-in, role rules, patient data isolation, privacy on a public demo, booking and double booking, cancel rules, prescriptions, bills and payments, beds, chat privacy, scan reader safety, who may join a video call | `cd BACKEND && npm test` |
 | Browser (9 tests, Playwright) | a patient books and cancels a visit, a doctor writes medicines that the patient then sees, doctor and patient connect on a video call in two browsers (fake camera), chat and save notes, the front desk makes a bill and takes payment, gives and frees a bed, sign-up, chat | `cd FRONTEND && npm run e2e` |
 
 GitHub Actions runs both suites, the linter and the production build on every pull request.
@@ -117,6 +120,7 @@ cd FRONTEND && npx playwright install chromium && npm run e2e
 | `CORS_ORIGIN` | recommended | Comma-separated sites allowed to call the API, e.g. `https://hms.codewithmunnax.com` |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | optional | File storage; without them files are kept as data URLs |
 | `SEED_DEMO` | optional | `false` keeps an empty database empty (use it for a real hospital) |
+| `PUBLIC_DEMO` | optional | `true` hides people who sign up from staff accounts, `false` shows them. Empty: hidden only on a production server that holds the demo hospital |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | optional | AI answers in the help chat and scan reading |
 
 The web app reads `VITE_API_URL` (default `http://localhost:5000/api`).
@@ -133,7 +137,7 @@ All routes start with `/api`. Send `Authorization: Bearer <token>` for private r
 | Appointments | `GET /appointments/slots/:doctorId?date=`, `GET /appointments`, `POST /appointments`, `PUT /appointments/:id` | signed in; patients book for themselves and may only cancel |
 | Prescriptions | `GET /prescriptions`, `GET /prescriptions/:id`, `POST /prescriptions`, `POST /prescriptions/:id/dispense` | doctors write; patients read their own |
 | Bills | `GET /billing/invoices`, `GET /billing/invoices/:id`, `POST /billing/invoices`, `PUT /billing/invoices/:id/pay`, `GET /billing/stats` | front desk / admin; patients read their own |
-| Beds | `GET /beds`, `GET /beds/stats`, `PUT /beds/:id/allocate`, `PUT /beds/:id/discharge` | staff and doctors |
+| Beds | `GET /beds`, `GET /beds/stats`, `PUT /beds/:id/allocate`, `PUT /beds/:id/discharge` | staff and doctors; patients see only which beds are free |
 | Files | `POST /upload`, `GET /upload/files`, `DELETE /upload/files/:id` | signed in; patients only their own |
 | Help chat | `POST /chatbot/query` | public, richer when signed in |
 | Scan reader | `POST /ai/analyze-scan` | doctors and staff |

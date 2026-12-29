@@ -1,4 +1,4 @@
-const User = require('../models/User');
+const { patientFilter } = require('../middlewares/access');
 const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
 const Appointment = require('../models/Appointment');
@@ -18,6 +18,9 @@ const getDashboardStats = async (req, res, next) => {
     const startOfToday = new Date(now.setHours(0, 0, 0, 0));
     const endOfToday = new Date(now.setHours(23, 59, 59, 999));
 
+    // Leaves out patients this staff member may not see
+    const visible = role === 'Patient' ? {} : await patientFilter(req.user);
+
     if (role === 'Doctor') {
       const doctorProfile = await Doctor.findOne({ user: req.user._id });
       const doctorId = doctorProfile?._id;
@@ -25,6 +28,7 @@ const getDashboardStats = async (req, res, next) => {
       const [todayAppointments, totalAppointments, completedAppointments, prescriptionsCount] =
         await Promise.all([
           Appointment.find({
+            ...visible,
             doctor: doctorId,
             appointmentDate: { $gte: startOfToday, $lte: endOfToday },
           })
@@ -112,7 +116,7 @@ const getDashboardStats = async (req, res, next) => {
       }),
       Bed.countDocuments(),
       Bed.countDocuments({ status: 'Occupied' }),
-      Appointment.find()
+      Appointment.find(visible)
         .populate('patient', 'name patientId')
         .populate({
           path: 'doctor',

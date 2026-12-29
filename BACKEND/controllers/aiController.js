@@ -1,3 +1,4 @@
+const { canAccessPatient, notFound } = require('../middlewares/access');
 const { uploadToCloudinary } = require('../config/cloudinary');
 const MedicalFile = require('../models/MedicalFile');
 const Patient = require('../models/Patient');
@@ -23,6 +24,10 @@ const isAllowedScanUrl = (url) => {
  */
 const analyzeMedicalScan = async (req, res) => {
   try {
+    if (req.body?.patientId && !(await canAccessPatient(req.user, req.body.patientId))) {
+      return notFound(res, 'Patient');
+    }
+
     let imageBase64 = null;
     let mimeType = 'image/jpeg';
     let fileUrl = null;

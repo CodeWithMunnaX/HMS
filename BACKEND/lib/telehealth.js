@@ -8,6 +8,7 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const { getJwtSecret } = require('../config/jwt');
+const { canAccessPatient } = require('../middlewares/access');
 const User = require('../models/User');
 const Appointment = require('../models/Appointment');
 
@@ -25,7 +26,9 @@ async function roleInAppointment(user, appointmentId) {
     .lean();
   if (!appointment || appointment.status === 'Cancelled') return null;
   const uid = String(user._id);
-  if (appointment.doctor && String(appointment.doctor.user) === uid) return 'Doctor';
+  if (appointment.doctor && String(appointment.doctor.user) === uid) {
+    return (await canAccessPatient(user, appointment.patient)) ? 'Doctor' : null;
+  }
   if (appointment.patient && String(appointment.patient.user) === uid) return 'Patient';
   return null;
 }
